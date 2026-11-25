@@ -187,16 +187,16 @@ public class MainGUI extends javax.swing.JFrame {
     }//GEN-LAST:event_pantryBtnActionPerformed
 
     private void mealPlannerBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mealPlannerBtnActionPerformed
-        //Calls the Recipe Planner GUI
+        //Calls the RecipePkg Planner GUI
         // Remove the current panel contents
         mainContentPanel.removeAll();
 
         // Set the panel layout
         mainContentPanel.setLayout(new java.awt.BorderLayout());
 
-        // Add the Recipe Planner GUI to the centre of the panel
+        // Add the RecipePkg Planner GUI to the centre of the panel
         mainContentPanel.add(
-            new Recipe.GUI.MealPlannerGUI(),
+            new RecipePkg.GUI.MealPlannerGUI(),
             java.awt.BorderLayout.CENTER
         );
 

@@ -1,9 +1,7 @@
 package ShoppingList;
 
-import Recipe.Recipe;
+import RecipePkg.Recipe;
 import pantry.Pantry;
-
-import java.util.ArrayList;
 
 public class GenerateAll extends ShoppingListGenerator{
 

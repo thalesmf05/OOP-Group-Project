@@ -2,7 +2,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
-package Recipe.GUI;
+package RecipePkg.GUI;
 
 /**
  *
@@ -67,7 +67,7 @@ public class MealPlannerGUI extends javax.swing.JPanel {
 
         titleLbl.setFont(new java.awt.Font("SansSerif", 1, 24)); // NOI18N
         titleLbl.setForeground(new java.awt.Color(255, 255, 255));
-        titleLbl.setText("Recipe Planner");
+        titleLbl.setText("RecipePkg Planner");
 
         subTitleLbl.setFont(new java.awt.Font("SansSerif", 0, 16)); // NOI18N
         subTitleLbl.setForeground(new java.awt.Color(255, 255, 255));
@@ -78,7 +78,7 @@ public class MealPlannerGUI extends javax.swing.JPanel {
         saveRecipesLbl.setText("Saved Recipes");
 
         addRecipeBtn.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
-        addRecipeBtn.setText("+ Add Recipe");
+        addRecipeBtn.setText("+ Add RecipePkg");
         addRecipeBtn.setMaximumSize(new java.awt.Dimension(120, 38));
         addRecipeBtn.setMinimumSize(new java.awt.Dimension(120, 38));
         addRecipeBtn.setPreferredSize(new java.awt.Dimension(120, 38));

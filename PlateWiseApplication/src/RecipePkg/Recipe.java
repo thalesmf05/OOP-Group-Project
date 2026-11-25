@@ -2,21 +2,24 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package Recipe;
+package RecipePkg;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 
 /**
  *
  * @author thale
  */
-public class Recipe {
+public class Recipe implements Serializable {
+    private static final long serialVersionUID = 1L; //serial version UID
+
     private static int nextId = 1; //static variable to keep track of the next id
     private static int countRecipes = 0; //count the number of recipes
 
     private final int id;//unique id for each recipe
     private String name;
-    private Double timeInMinutes;
+    private int timeInMinutes;
     private String mealType;
     private double calories;
     private double protein;
@@ -28,7 +31,7 @@ public class Recipe {
 
     //CONSTRUCTORS
     //new recipe, automatically generates a new id
-    public Recipe(String name, double carbs, double fat, double protein, double calories, String mealType, Double timeInMinutes, ArrayList<Ingredient> ingredients) {
+    public Recipe(String name, double carbs, double fat, double protein, double calories, String mealType, int timeInMinutes, ArrayList<Ingredient> ingredients) {
         this.id = nextId; //set the id to the nextId
         this.name = name;
         this.carbs = carbs;
@@ -43,7 +46,7 @@ public class Recipe {
     }
 
     //recipe that already exists and will be edited, this doesn't generate a new id rather sets the old recipe id
-    public Recipe(int id, String name, Double timeInMinutes, String mealType, double calories, double protein, double fat, double carbs, ArrayList<Ingredient> ingredients) {
+    public Recipe(int id, String name, int timeInMinutes, String mealType, double calories, double protein, double fat, double carbs, ArrayList<Ingredient> ingredients) {
         this.id = id;
         this.name = name;
         this.timeInMinutes = timeInMinutes;
@@ -64,7 +67,7 @@ public class Recipe {
         return name;
     }
 
-    public Double getTimeInMinutes() {
+    public int getTimeInMinutes() {
         return timeInMinutes;
     }
 
@@ -91,7 +94,6 @@ public class Recipe {
     public ArrayList<Ingredient> getIngredients() {
         return ingredients;
     } //returns a copy of the ingredients arraylist
-
 
     //INGREDIENT MANAGEMENT METHODS
     public void addIngredient(Ingredient ingredient){
