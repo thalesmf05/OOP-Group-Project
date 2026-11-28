@@ -78,6 +78,7 @@ public abstract class FoodEntry {
     }
 
     public void setCalories(double calories) {
+        validateNutritionValue(calories, "Calories");
         this.calories = calories;
     }
 
