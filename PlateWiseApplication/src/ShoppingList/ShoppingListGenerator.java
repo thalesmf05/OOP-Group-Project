@@ -1,6 +1,9 @@
 package ShoppingList;
-
-import RecipePkg.Recipe;
+/**
+ *
+ * @author Thales Ferrari
+ */
+import recipe.Recipe;
 import pantry.Pantry;
 
 import java.util.ArrayList;

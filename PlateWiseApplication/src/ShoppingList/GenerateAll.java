@@ -1,8 +1,11 @@
 package ShoppingList;
 
-import RecipePkg.Recipe;
+import recipe.Recipe;
 import pantry.Pantry;
-
+/**
+ *
+ * @author Thales Ferrari
+ */
 public class GenerateAll extends ShoppingListGenerator{
 
 

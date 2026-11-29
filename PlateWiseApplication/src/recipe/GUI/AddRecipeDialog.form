@@ -364,7 +364,7 @@
             <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
               <Color blue="ff" green="ff" red="ff" type="rgb"/>
             </Property>
-            <Property name="text" type="java.lang.String" value="RecipePkg Name"/>
+            <Property name="text" type="java.lang.String" value="recipe Name"/>
           </Properties>
         </Component>
         <Component class="javax.swing.JLabel" name="proteinLbl">
@@ -386,7 +386,7 @@
             <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
               <Color blue="ff" green="ff" red="ff" type="rgb"/>
             </Property>
-            <Property name="text" type="java.lang.String" value="Add RecipePkg"/>
+            <Property name="text" type="java.lang.String" value="Add recipe"/>
           </Properties>
         </Component>
         <Component class="javax.swing.JTextField" name="fatTF">
@@ -484,7 +484,7 @@
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
               <Font name="SansSerif" size="13" style="1"/>
             </Property>
-            <Property name="text" type="java.lang.String" value="Save RecipePkg"/>
+            <Property name="text" type="java.lang.String" value="Save recipe"/>
           </Properties>
           <Events>
             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="saveMealBtnActionPerformed"/>

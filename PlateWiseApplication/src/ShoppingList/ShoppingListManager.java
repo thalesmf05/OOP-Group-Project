@@ -1,5 +1,8 @@
 package ShoppingList;
-
+/**
+ *
+ * @author Thales Ferrari
+ */
 import java.util.ArrayList;
 
 public class ShoppingListManager {
@@ -41,6 +44,5 @@ public class ShoppingListManager {
         items.clear();
     }
 
-    //TODO save and load from file
 
 }

@@ -2,22 +2,32 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
-package RecipePkg.GUI;
+package recipe.GUI;
 
-import RecipePkg.Recipe;
+import recipe.Recipe;
+import recipe.RecipeManager;
+
+import javax.swing.JOptionPane;
 
 /**
  *
- * @author thale
+ * @author Thales Ferrari
  */
 public class RecipeCard extends javax.swing.JPanel {
+    private final Recipe recipe;
+    private final RecipeManager recipeManager;
+    private final MealPlannerGUI mealPlannerGUI;
 
     /**
      * Creates new form RecipeCard
      */
-    public RecipeCard(Recipe recipe) {
+    public RecipeCard(Recipe recipe, RecipeManager recipeManager, MealPlannerGUI mealPlannerGUI) {
+        this.recipe = recipe;
+        this.recipeManager = recipeManager;
+        this.mealPlannerGUI = mealPlannerGUI;
         //constructor that takes a recipe object as a parameter and initializes the labels with the recipe's information
         initComponents();
+        setPreferredSize(new java.awt.Dimension(350, 320));
 
         recipeNameLbl.setText(recipe.getName());
         timeLbl.setText(recipe.getTimeInMinutes() + " min");
@@ -82,9 +92,12 @@ public class RecipeCard extends javax.swing.JPanel {
 
         deleteBtn.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
         deleteBtn.setText("Delete");
+        deleteBtn.addActionListener(this::deleteBtnActionPerformed);
 
         viewBtn.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
-        viewBtn.setText("View");
+        viewBtn.setText("View ");
+        viewBtn.setEnabled(false);
+        viewBtn.addActionListener(this::viewBtnActionPerformed);
 
         caloriesValueLbl.setForeground(new java.awt.Color(255, 255, 255));
         caloriesValueLbl.setText("450 kcal");
@@ -103,24 +116,22 @@ public class RecipeCard extends javax.swing.JPanel {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(recipeNameLbl, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addContainerGap())
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addGap(62, 62, 62)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(caloriesLbl)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(caloriesValueLbl))
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(recipeTypeLbl))
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(carbsLbl)
-                        .addGap(18, 18, 18)
-                        .addComponent(carbsValueLbl)))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 46, Short.MAX_VALUE)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(deleteBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGroup(layout.createSequentialGroup()
+                        .addGap(62, 62, 62)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(caloriesLbl)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(caloriesValueLbl))
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(carbsLbl)
+                                .addGap(18, 18, 18)
+                                .addComponent(carbsValueLbl)))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(proteinLbl)
                             .addComponent(fatLbl))
@@ -128,18 +139,24 @@ public class RecipeCard extends javax.swing.JPanel {
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(fatValueLbl)
                             .addComponent(proteinValueLbl))))
-                .addGap(85, 85, 85))
+                .addGap(99, 99, 99))
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addContainerGap()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                        .addComponent(timeLbl)
-                        .addGap(96, 96, 96)
-                        .addComponent(recipeTypeLbl)
-                        .addGap(110, 110, 110))
+                        .addComponent(recipeNameLbl, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addContainerGap())
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                        .addComponent(viewBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(213, 213, 213))))
+                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                                .addComponent(timeLbl)
+                                .addGap(201, 201, 201))
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                                .addComponent(viewBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(deleteBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(81, 81, 81))))))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -166,9 +183,63 @@ public class RecipeCard extends javax.swing.JPanel {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(deleteBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(viewBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(29, Short.MAX_VALUE))
+                .addContainerGap(38, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
+
+    private void deleteBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_deleteBtnActionPerformed
+
+        //prompt the user to confirm the deletion of the recipe
+        int confirmation = JOptionPane.showConfirmDialog(
+                this,
+                "Are you sure you want to delete the recipe: " + recipe.getName() + "?",
+                "Confirm Deletion",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        //run the deletion logic if the user confirms the deletion
+        if (confirmation == JOptionPane.YES_OPTION) {
+            try {
+                recipeManager.deleteRecipe(recipe);
+                JOptionPane.showMessageDialog(
+                        this,
+                        recipe.getName() + " was successfully deleted!",
+                        "Recipe Deleted",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+                // Refresh the recipe cards display
+                if (getParent() != null) {
+                    //save alteration to the recipe manager and save to file
+                    recipeManager.saveToFile();
+
+                    //refresh the cards in the MealPlannerGUI
+                    mealPlannerGUI.refreshCards();
+                }
+            } catch (Exception e) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Error deleting recipe: " + e.getMessage(),
+                        "Deletion Error",
+                        JOptionPane.ERROR_MESSAGE
+                );
+            }
+        } else {
+            // User canceled the deletion, do nothing
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Recipe deletion was canceled.",
+                    "Deletion Canceled",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        }
+
+    }//GEN-LAST:event_deleteBtnActionPerformed
+
+    private void viewBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_viewBtnActionPerformed
+        //TODO create the view page
+        
+    }//GEN-LAST:event_viewBtnActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

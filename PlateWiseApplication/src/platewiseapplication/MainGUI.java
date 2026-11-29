@@ -34,7 +34,8 @@ public class MainGUI extends javax.swing.JFrame {
         dailyDiaryBtn = new javax.swing.JToggleButton();
         mealPlannerBtn = new javax.swing.JToggleButton();
         pantryBtn = new javax.swing.JToggleButton();
-        jLabel1 = new javax.swing.JLabel();
+        applicationNameLbl = new javax.swing.JLabel();
+        shoppingListBtn = new javax.swing.JToggleButton();
         mainContentPanel = new javax.swing.JPanel();
         titlelbl = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
@@ -59,9 +60,14 @@ public class MainGUI extends javax.swing.JFrame {
         pantryBtn.setText("Pantry");
         pantryBtn.addActionListener(this::pantryBtnActionPerformed);
 
-        jLabel1.setFont(new java.awt.Font("SansSerif", 1, 24)); // NOI18N
-        jLabel1.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel1.setText("PlateWise");
+        applicationNameLbl.setFont(new java.awt.Font("SansSerif", 1, 24)); // NOI18N
+        applicationNameLbl.setForeground(new java.awt.Color(255, 255, 255));
+        applicationNameLbl.setText("PlateWise");
+
+        shoppingListBtn.setFont(new java.awt.Font("SansSerif", 1, 18)); // NOI18N
+        shoppingListBtn.setText("Shopping List");
+        shoppingListBtn.setEnabled(false);
+        shoppingListBtn.addActionListener(this::shoppingListBtnActionPerformed);
 
         javax.swing.GroupLayout sideBarPnlLayout = new javax.swing.GroupLayout(sideBarPnl);
         sideBarPnl.setLayout(sideBarPnlLayout);
@@ -70,25 +76,28 @@ public class MainGUI extends javax.swing.JFrame {
             .addGroup(sideBarPnlLayout.createSequentialGroup()
                 .addGap(21, 21, 21)
                 .addGroup(sideBarPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel1)
+                    .addComponent(applicationNameLbl)
                     .addGroup(sideBarPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                         .addComponent(mealPlannerBtn, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(pantryBtn, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(dailyDiaryBtn, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-                .addContainerGap(38, Short.MAX_VALUE))
+                        .addComponent(dailyDiaryBtn, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(shoppingListBtn, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                .addContainerGap(33, Short.MAX_VALUE))
         );
         sideBarPnlLayout.setVerticalGroup(
             sideBarPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(sideBarPnlLayout.createSequentialGroup()
                 .addGap(16, 16, 16)
-                .addComponent(jLabel1)
+                .addComponent(applicationNameLbl)
                 .addGap(176, 176, 176)
                 .addComponent(dailyDiaryBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(30, 30, 30)
                 .addComponent(pantryBtn)
                 .addGap(30, 30, 30)
                 .addComponent(mealPlannerBtn)
-                .addContainerGap(384, Short.MAX_VALUE))
+                .addGap(30, 30, 30)
+                .addComponent(shoppingListBtn)
+                .addContainerGap(326, Short.MAX_VALUE))
         );
 
         mainContentPanel.setBackground(new java.awt.Color(23, 40, 59));
@@ -187,16 +196,16 @@ public class MainGUI extends javax.swing.JFrame {
     }//GEN-LAST:event_pantryBtnActionPerformed
 
     private void mealPlannerBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mealPlannerBtnActionPerformed
-        //Calls the RecipePkg Planner GUI
+        //Calls the recipe Planner GUI
         // Remove the current panel contents
         mainContentPanel.removeAll();
 
         // Set the panel layout
         mainContentPanel.setLayout(new java.awt.BorderLayout());
 
-        // Add the RecipePkg Planner GUI to the centre of the panel
+        // Add the recipe Planner GUI to the centre of the panel
         mainContentPanel.add(
-            new RecipePkg.GUI.MealPlannerGUI(),
+            new recipe.GUI.MealPlannerGUI(),
             java.awt.BorderLayout.CENTER
         );
 
@@ -228,6 +237,10 @@ public class MainGUI extends javax.swing.JFrame {
         mainContentPanel.repaint();
     }//GEN-LAST:event_dailyDiaryBtnActionPerformed
 
+    private void shoppingListBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_shoppingListBtnActionPerformed
+        // TODO create shopping list page
+    }//GEN-LAST:event_shoppingListBtnActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -254,13 +267,14 @@ public class MainGUI extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JLabel applicationNameLbl;
     private javax.swing.JToggleButton dailyDiaryBtn;
-    private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JPanel mainContentPanel;
     private javax.swing.JToggleButton mealPlannerBtn;
     private javax.swing.JToggleButton pantryBtn;
+    private javax.swing.JToggleButton shoppingListBtn;
     private javax.swing.JPanel sideBarPnl;
     private javax.swing.JLabel titlelbl;
     // End of variables declaration//GEN-END:variables

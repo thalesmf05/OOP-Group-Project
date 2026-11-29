@@ -2,27 +2,33 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
-package RecipePkg.GUI;
+package recipe.GUI;
 
-import RecipePkg.Recipe;
-import RecipePkg.RecipeManager;
+import recipe.Recipe;
+import recipe.RecipeManager;
 
 /**
  *
- * @author thale
+ * @author Thales Ferrari
  */
 public class MealPlannerGUI extends javax.swing.JPanel {
 
     /**
      * Creates new form MealPlannerGUI
      */
+
+    private final RecipeManager recipeManager = new RecipeManager();
+
     public MealPlannerGUI() {
         initComponents();
         configureScrollPane();
-        RecipeManager recipeManager = new RecipeManager(); //create a new instance of the RecipeManager
+
+        recipeManager.loadFromFile(); //load the recipes from the file when the MealPlannerGUI is created
+        refreshCards();
     }
     
     private void configureScrollPane() {
+        recipesContainerPnl.setLayout(new java.awt.GridBagLayout());
 
         recipesScrollPane.getVerticalScrollBar().setUI(
             new javax.swing.plaf.basic.BasicScrollBarUI() {
@@ -57,17 +63,43 @@ public class MealPlannerGUI extends javax.swing.JPanel {
     public void refreshCards() {
         //Method create using human and AI collaboration to refresh the recipe cards in the MealPlannerGUI
         //remove all components from the recipesContainerPnl to refresh the cards
+
+        int column = 0;
+        int row = 0;
+
         recipesContainerPnl.removeAll();
 
         //loop through the recipes in the RecipeManager and create a new RecipeCard for each recipe
 
-        RecipeManager recipeManager = new RecipeManager();
-
         for (Recipe recipe : recipeManager.getRecipes()) {
             //create a new RecipeCard for each recipe and add it to the recipesContainerPnl
-            RecipeCard card = new RecipeCard(recipe);
-            recipesContainerPnl.add(card);
+            RecipeCard card = new RecipeCard(recipe, recipeManager, this);
+
+            //AI generated code for styling purposes
+            java.awt.GridBagConstraints gbc =
+                    new java.awt.GridBagConstraints();
+
+            gbc.gridx = column;
+            gbc.gridy = row;
+
+            gbc.weightx = 1.0;
+            gbc.weighty = 0;
+
+            gbc.fill = java.awt.GridBagConstraints.HORIZONTAL;
+
+            gbc.insets = new java.awt.Insets(10, 10, 10, 10);
+            gbc.anchor = java.awt.GridBagConstraints.NORTHWEST;
+
+            recipesContainerPnl.add(card, gbc);
+
+            column++;
+
+            if (column == 2) {
+                column = 0;
+                row++;
+            }
         }
+
 
         //revalidate and repaint the recipesContainerPnl to update the UI
         recipesContainerPnl.revalidate();
@@ -106,7 +138,7 @@ public class MealPlannerGUI extends javax.swing.JPanel {
         saveRecipesLbl.setText("Saved Recipes");
 
         addRecipeBtn.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
-        addRecipeBtn.setText("+ Add RecipePkg");
+        addRecipeBtn.setText("+ Add recipe");
         addRecipeBtn.setMaximumSize(new java.awt.Dimension(120, 38));
         addRecipeBtn.setMinimumSize(new java.awt.Dimension(120, 38));
         addRecipeBtn.setPreferredSize(new java.awt.Dimension(120, 38));
@@ -169,9 +201,8 @@ public class MealPlannerGUI extends javax.swing.JPanel {
                 .addContainerGap(43, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
-
     private void addRecipeBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addRecipeBtnActionPerformed
-        AddRecipeDialog dialog = new AddRecipeDialog(javax.swing.JOptionPane.getFrameForComponent(this), true);
+        AddRecipeDialog dialog = new AddRecipeDialog(javax.swing.JOptionPane.getFrameForComponent(this), true, this, recipeManager);
         dialog.setLocationRelativeTo(this);
         dialog.setVisible(true);
     }//GEN-LAST:event_addRecipeBtnActionPerformed
