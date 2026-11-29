@@ -21,7 +21,8 @@ public abstract class FoodEntry {
      private double fat;
      
     //constructor
-    public FoodEntry(String foodName, String mealType, String quantity, double calories, double protein, double carbs, double fat) {
+    public FoodEntry(String foodName, String mealType, String quantity, 
+                    double calories, double protein, double carbs, double fat) {
         
         //Validate inputs
         validateText(foodName,"Food Name");
@@ -44,7 +45,7 @@ public abstract class FoodEntry {
     }
     
     //text validation
-    private static void validateText(String value, String fieldName){
+    protected static void validateText(String value, String fieldName){
         if(value == null || value.trim().isEmpty()){
             throw new IllegalArgumentException(
             fieldName + " cannot be empty."
