@@ -2,13 +2,17 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package Recipe;
+package RecipePkg;
+
+import java.io.Serializable;
 
 /**
  *
  * @author thale
  */
-public class Ingredient {
+public class Ingredient implements Serializable {
+    private static final long serialVersionUID = 1L; //serial version UID
+
     private static int nextId = 1; //static variable to keep track of the next id
 
     private final int id;
