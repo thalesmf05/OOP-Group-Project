@@ -4,17 +4,61 @@
  */
 package dailydiary;
 
+import java.io.IOException;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
 /**
  *
  * @author matheusreis
  */
 public class DailyDiaryGUI extends javax.swing.JPanel {
-
+    
+    private final DailyDiaryManager diaryManager = new DailyDiaryManager();
     /**
      * Creates new form dailydiaryGUI
      */
     public DailyDiaryGUI() {
         initComponents();
+        
+        try{
+            diaryManager.loadFromFile("daily_diary.txt");
+        } catch(IOException ex) {
+            JOptionPane.showMessageDialog(
+                    this, "Could not load diary: " + ex.getMessage()
+            );
+        }
+        
+        refreshMealsTable();
+    }
+    
+    private void refreshMealsTable(){
+       DefaultTableModel model = new DefaultTableModel(
+                new String[]{
+                    "Time", "Food Item", "Quantity",
+                    "Calories", "Macros", "Actions"
+                }, 0 
+       );
+       
+       for(FoodEntry entry : diaryManager.getEntries()){
+           String macros = String.format(
+                   "P: %.1fg C: %.1fg F: %.1fg",
+                   entry.getProtein(),
+                   entry.getCarbs(),
+                   entry.getFat()
+           );
+           
+           model.addRow(new Object[]{
+               entry.getMealType(),
+               entry.getFoodName(),
+               entry.getQuantity(),
+               entry.getCalories(),
+               macros,
+               entry.getEntryType()
+           });
+       }
+       
+       mealsTab.setModel(model);
     }
 
     /**
@@ -855,7 +899,10 @@ public class DailyDiaryGUI extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void addMealBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addMealBtnActionPerformed
-        AddMealGUI addMealWindow = new AddMealGUI();
+        AddMealGUI addMealWindow = new AddMealGUI(
+                diaryManager,
+                this::refreshMealsTable
+        );
         addMealWindow.setLocationRelativeTo(this);
         addMealWindow.setVisible(true);        // TODO add your handling code here:
     }//GEN-LAST:event_addMealBtnActionPerformed

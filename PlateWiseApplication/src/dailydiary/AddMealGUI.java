@@ -11,12 +11,24 @@ package dailydiary;
 public class AddMealGUI extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(AddMealGUI.class.getName());
-
+    private final DailyDiaryManager diaryManager;
+    private final Runnable onSaved;
     /**
      * Creates new form AddMealGUI
      */
-    public AddMealGUI() {
+    public AddMealGUI(DailyDiaryManager diaryManager, Runnable onSaved) {
         initComponents();
+        
+        this.diaryManager = diaryManager;
+        this.onSaved = onSaved;
+        
+        // clear the example values from the form
+        foodNameTxt.setText("");
+        quantityTxt.setText("");
+        caloriesTxt.setText("");
+        proteinTxt.setText("");
+        carbsTxt.setText("");
+        fatTxt.setText("");
     }
 
     /**
@@ -174,9 +186,9 @@ public class AddMealGUI extends javax.swing.JFrame {
                     .addComponent(mealTypeLbl)
                     .addComponent(quantityLbl))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(mealTypeCombo, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(quantityTxt, javax.swing.GroupLayout.DEFAULT_SIZE, 34, Short.MAX_VALUE))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(quantityTxt)
+                    .addComponent(mealTypeCombo, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addComponent(nutritionLbl)
                 .addGap(16, 16, 16)
@@ -210,7 +222,83 @@ public class AddMealGUI extends javax.swing.JFrame {
     }//GEN-LAST:event_mealTypeComboActionPerformed
 
     private void saveMealBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_saveMealBtnActionPerformed
-        // TODO add your handling code here:
+        try{
+            String foodName = foodNameTxt.getText().trim();
+            String mealType = mealTypeCombo.getSelectedItem().toString();
+            String quantity = quantityTxt.getText().trim();
+            
+            double calories = Double.parseDouble(caloriesTxt.getText().trim());
+            double protein = Double.parseDouble(proteinTxt.getText().trim());
+            double carbs = Double.parseDouble(carbsTxt.getText().trim());
+            double fat = Double.parseDouble(fatTxt.getText().trim());
+            
+            // which type of food entry tpo create
+            String[] types = {"Home-cooked", "Takeaway"};
+            
+            int choice = javax.swing.JOptionPane.showOptionDialog(
+                    this, 
+                    "Choose the food ewntry type:", 
+                    "Food Entry Type", 
+                    javax.swing.JOptionPane.DEFAULT_OPTION, 
+                    javax.swing.JOptionPane.QUESTION_MESSAGE, 
+                    null, 
+                    types, 
+                    types[0]
+            );
+            
+            if(choice == -1){
+                return;
+            }
+            
+            FoodEntry entry;
+            
+            if(choice == 0){
+                String ingredients = javax.swing.JOptionPane.showInputDialog(
+                        this, "Enter the ingredients:"
+                );
+                
+                if(ingredients == null) return;
+                
+                entry = new HomeCookedEntry(
+                        foodName, mealType, quantity,
+                        calories, protein, carbs, fat, ingredients
+                );
+            } else {
+                String restaurant = javax.swing.JOptionPane.showInputDialog(
+                        this, "Enter the restaurant name:"
+                );
+                
+                if(restaurant == null) return;
+                
+                entry = new TakeawayEntry(
+                      foodName, mealType, quantity,
+                        calories, protein, carbs, fat, restaurant  
+                );
+            }
+            
+            diaryManager.addEntry(entry);
+            
+            try{
+                diaryManager.saveToFile("daily_diary.txt");
+            } catch (java.io.IOException ex){
+                javax.swing.JOptionPane.showMessageDialog(
+                        this, "Meal added, but file saving failed: " + ex.getMessage()
+                );
+            }
+            
+            onSaved.run();
+            dispose();
+            
+        } catch(NumberFormatException ex) {
+            javax.swing.JOptionPane.showMessageDialog(
+                    this, "Please enter valid numbers for nutrition values."
+            );
+            
+        } catch(IllegalArgumentException ex) {
+            javax.swing.JOptionPane.showMessageDialog(
+                    this, ex.getMessage()
+            );
+        }
     }//GEN-LAST:event_saveMealBtnActionPerformed
 
     private void cancelBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cancelBtnActionPerformed
@@ -259,7 +347,12 @@ public class AddMealGUI extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new AddMealGUI().setVisible(true));
+        java.awt.EventQueue.invokeLater(
+                () -> new AddMealGUI(
+                        new DailyDiaryManager(),
+                        () -> {}
+                ).setVisible(true)
+        );
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
