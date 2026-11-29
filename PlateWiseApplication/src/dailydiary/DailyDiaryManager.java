@@ -11,14 +11,19 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import Persistency.FileStorage;
+import java.io.UncheckedIOException;
 
 /**
  * This file manages the user's daily food entries
  * @author matheusreis
  */
-public class DailyDiaryManager implements FileSavable{
+public class DailyDiaryManager implements FileStorage{
     // store all food entries
     private ArrayList<FoodEntry> entries;
+    
+    // file to store diary data
+    private static final String DIARY_FILE = "daily_diary.txt";
     
     // constructor
     public DailyDiaryManager(){
@@ -77,7 +82,6 @@ public class DailyDiaryManager implements FileSavable{
         return entries.size();
     }
     
-    @Override
     public void saveToFile(String fileName) throws IOException{
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(fileName))){
             for(FoodEntry entry : entries){
@@ -121,7 +125,6 @@ public class DailyDiaryManager implements FileSavable{
       
         }
     
-    @Override
     public void loadFromFile(String fileName) throws IOException{
         File file = new File(fileName);
         
@@ -183,5 +186,27 @@ public class DailyDiaryManager implements FileSavable{
         }
         entries.clear();
         entries.addAll(loadedEntries);
+    }
+    
+    @Override
+    public void saveToFile() {
+        try{
+            saveToFile(DIARY_FILE);
+        } catch (IOException ex){
+            throw new UncheckedIOException(
+                "could not save diary.", ex
+            );
+        }
+    }
+    
+    @Override
+    public void loadFromFile() {
+        try{
+            loadFromFile(DIARY_FILE);
+        } catch (IOException ex){
+            throw new UncheckedIOException(
+                "could not save diary.", ex
+            );
+        }
     }
 }
