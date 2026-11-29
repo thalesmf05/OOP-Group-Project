@@ -2,22 +2,37 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JDialog.java to edit this template
  */
-package mealplanner.GUI;
+package RecipePkg.GUI;
+import RecipePkg.RecipeManager;
+import RecipePkg.Ingredient;
+import RecipePkg.Recipe;
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.util.ArrayList;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  *
- * @author thale
+ * @author thales
  */
-public class AddRecipeDialog extends javax.swing.JDialog {
+public class AddRecipeDialog extends JDialog {
     
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(AddRecipeDialog.class.getName());
-
+    private static final Logger logger = Logger.getLogger(AddRecipeDialog.class.getName());
+    private final ArrayList<Ingredient> currentIngredients = new ArrayList<>();
+    private final DefaultListModel<String> ingredientListModel = new DefaultListModel<>();
+    private MealPlannerGUI mealPlannerGUI = new MealPlannerGUI();
+    private RecipeManager recipeManager = new RecipeManager();
     /**
-     * Creates new form AddRecipeDialog1
+     * Creates new form AddRecipeDialog
      */
-    public AddRecipeDialog(java.awt.Frame parent, boolean modal) {
+    public AddRecipeDialog(Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        ingredientsList.setModel(ingredientListModel);
         setSize(650, 650);
     }
 
@@ -40,20 +55,19 @@ public class AddRecipeDialog extends javax.swing.JDialog {
         unitComboBox = new javax.swing.JComboBox<>();
         ingredientNameLbl = new javax.swing.JLabel();
         minLbl = new javax.swing.JLabel();
-        valueInput = new javax.swing.JTextField();
+        valueTF = new javax.swing.JTextField();
         valueLbl = new javax.swing.JLabel();
         ingredientLbl = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
+        recipeNameTF = new javax.swing.JTextField();
         recipeNameLbl = new javax.swing.JLabel();
         proteinLbl = new javax.swing.JLabel();
         titleLbl = new javax.swing.JLabel();
         fatTF = new javax.swing.JTextField();
-        ingredientNameInput = new javax.swing.JTextField();
+        ingredientNameTF = new javax.swing.JTextField();
         proteinTF = new javax.swing.JTextField();
         ingredientButtonsPnl = new javax.swing.JPanel();
-        editIngredientBtn = new javax.swing.JButton();
         deleteIngredientBtn = new javax.swing.JButton();
-        addBtn = new javax.swing.JButton();
+        addAndEditIngredientBtn = new javax.swing.JButton();
         unitLbl = new javax.swing.JLabel();
         carbsTF = new javax.swing.JTextField();
         saveMealBtn = new javax.swing.JButton();
@@ -70,9 +84,15 @@ public class AddRecipeDialog extends javax.swing.JDialog {
 
         cancelMealBtn.setFont(new java.awt.Font("SansSerif", 1, 13)); // NOI18N
         cancelMealBtn.setText("Cancel");
+        cancelMealBtn.addActionListener(this::cancelMealBtnActionPerformed);
 
         ingredientsList.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_INTERVAL_SELECTION);
         ingredientsList.setVisibleRowCount(5);
+        ingredientsList.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                ingredientsListMouseClicked(evt);
+            }
+        });
         ingredientScrollPane.setViewportView(ingredientsList);
 
         typeComboBox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Breakfast", "Lunch", "Dinner", "Snack" }));
@@ -94,7 +114,7 @@ public class AddRecipeDialog extends javax.swing.JDialog {
         minLbl.setForeground(new java.awt.Color(255, 255, 255));
         minLbl.setText("min");
 
-        valueInput.setText("200");
+        valueTF.setText("200");
 
         valueLbl.setFont(new java.awt.Font("SansSerif", 0, 13)); // NOI18N
         valueLbl.setForeground(new java.awt.Color(255, 255, 255));
@@ -104,12 +124,12 @@ public class AddRecipeDialog extends javax.swing.JDialog {
         ingredientLbl.setForeground(new java.awt.Color(255, 255, 255));
         ingredientLbl.setText("Ingredients");
 
-        jTextField1.setText("e.g Spaghetti Bolognese");
-        jTextField1.addActionListener(this::jTextField1ActionPerformed);
+        recipeNameTF.setText("e.g Spaghetti Bolognese");
+        recipeNameTF.addActionListener(this::recipeNameTFActionPerformed);
 
         recipeNameLbl.setFont(new java.awt.Font("SansSerif", 0, 13)); // NOI18N
         recipeNameLbl.setForeground(new java.awt.Color(255, 255, 255));
-        recipeNameLbl.setText("Recipe Name");
+        recipeNameLbl.setText("RecipePkg Name");
 
         proteinLbl.setFont(new java.awt.Font("SansSerif", 0, 13)); // NOI18N
         proteinLbl.setForeground(new java.awt.Color(255, 255, 255));
@@ -117,36 +137,32 @@ public class AddRecipeDialog extends javax.swing.JDialog {
 
         titleLbl.setFont(new java.awt.Font("SansSerif", 1, 24)); // NOI18N
         titleLbl.setForeground(new java.awt.Color(255, 255, 255));
-        titleLbl.setText("Add Recipe");
+        titleLbl.setText("Add RecipePkg");
 
         fatTF.addActionListener(this::fatTFActionPerformed);
 
-        ingredientNameInput.addActionListener(this::ingredientNameInputActionPerformed);
+        ingredientNameTF.addActionListener(this::ingredientNameTFActionPerformed);
 
         ingredientButtonsPnl.setBackground(new java.awt.Color(48, 68, 91));
-
-        editIngredientBtn.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
-        editIngredientBtn.setForeground(new java.awt.Color(51, 51, 51));
-        editIngredientBtn.setText("Edit");
 
         deleteIngredientBtn.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
         deleteIngredientBtn.setForeground(new java.awt.Color(51, 51, 51));
         deleteIngredientBtn.setText("Delete");
+        deleteIngredientBtn.addActionListener(this::deleteIngredientBtnActionPerformed);
 
-        addBtn.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
-        addBtn.setForeground(new java.awt.Color(51, 51, 51));
-        addBtn.setText("Add");
-        addBtn.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        addAndEditIngredientBtn.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
+        addAndEditIngredientBtn.setForeground(new java.awt.Color(51, 51, 51));
+        addAndEditIngredientBtn.setText("Add/Edit");
+        addAndEditIngredientBtn.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        addAndEditIngredientBtn.addActionListener(this::addAndEditIngredientBtnActionPerformed);
 
         javax.swing.GroupLayout ingredientButtonsPnlLayout = new javax.swing.GroupLayout(ingredientButtonsPnl);
         ingredientButtonsPnl.setLayout(ingredientButtonsPnlLayout);
         ingredientButtonsPnlLayout.setHorizontalGroup(
             ingredientButtonsPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(ingredientButtonsPnlLayout.createSequentialGroup()
-                .addContainerGap(51, Short.MAX_VALUE)
-                .addComponent(addBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 60, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(editIngredientBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 60, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(91, Short.MAX_VALUE)
+                .addComponent(addAndEditIngredientBtn)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(deleteIngredientBtn)
                 .addContainerGap())
@@ -155,10 +171,9 @@ public class AddRecipeDialog extends javax.swing.JDialog {
             ingredientButtonsPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(ingredientButtonsPnlLayout.createSequentialGroup()
                 .addGroup(ingredientButtonsPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(addBtn)
-                    .addComponent(editIngredientBtn)
+                    .addComponent(addAndEditIngredientBtn)
                     .addComponent(deleteIngredientBtn))
-                .addContainerGap(44, Short.MAX_VALUE))
+                .addContainerGap(27, Short.MAX_VALUE))
         );
 
         unitLbl.setFont(new java.awt.Font("SansSerif", 0, 13)); // NOI18N
@@ -166,7 +181,8 @@ public class AddRecipeDialog extends javax.swing.JDialog {
         unitLbl.setText("Unit");
 
         saveMealBtn.setFont(new java.awt.Font("SansSerif", 1, 13)); // NOI18N
-        saveMealBtn.setText("Save Recipe");
+        saveMealBtn.setText("Save RecipePkg");
+        saveMealBtn.addActionListener(this::saveMealBtnActionPerformed);
 
         fatLbl.setFont(new java.awt.Font("SansSerif", 0, 13)); // NOI18N
         fatLbl.setForeground(new java.awt.Color(255, 255, 255));
@@ -243,7 +259,7 @@ public class AddRecipeDialog extends javax.swing.JDialog {
                             .addComponent(minLbl))
                         .addGroup(mainPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
                             .addComponent(ingredientScrollPane, javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jTextField1, javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(recipeNameTF, javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(recipeNameLbl, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(ingredientLbl, javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(mainPnlLayout.createSequentialGroup()
@@ -252,9 +268,9 @@ public class AddRecipeDialog extends javax.swing.JDialog {
                             .addGroup(mainPnlLayout.createSequentialGroup()
                                 .addGroup(mainPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addGroup(mainPnlLayout.createSequentialGroup()
-                                        .addComponent(ingredientNameInput, javax.swing.GroupLayout.PREFERRED_SIZE, 268, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addComponent(ingredientNameTF, javax.swing.GroupLayout.PREFERRED_SIZE, 268, javax.swing.GroupLayout.PREFERRED_SIZE)
                                         .addGap(18, 18, 18)
-                                        .addComponent(valueInput, javax.swing.GroupLayout.PREFERRED_SIZE, 124, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                        .addComponent(valueTF, javax.swing.GroupLayout.PREFERRED_SIZE, 124, javax.swing.GroupLayout.PREFERRED_SIZE))
                                     .addGroup(mainPnlLayout.createSequentialGroup()
                                         .addGap(6, 6, 6)
                                         .addComponent(ingredientNameLbl)))
@@ -286,25 +302,24 @@ public class AddRecipeDialog extends javax.swing.JDialog {
                     .addComponent(proteinTF, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(caloriesTF, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
-                .addGroup(mainPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(mainPnlLayout.createSequentialGroup()
-                        .addComponent(carbsLbl)
-                        .addGap(18, 18, 18))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, mainPnlLayout.createSequentialGroup()
-                        .addComponent(fatLbl)
-                        .addGap(10, 10, 10)))
                 .addGroup(mainPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(fatTF, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(cancelMealBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 39, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(saveMealBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 39, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(carbsTF, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(carbsLbl)
+                    .addComponent(fatLbl))
+                .addGap(18, 18, 18)
+                .addGroup(mainPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(mainPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(carbsTF, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(fatTF, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(mainPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(cancelMealBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 39, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(saveMealBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 39, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addGap(116, 116, 116))
             .addGroup(mainPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                 .addGroup(mainPnlLayout.createSequentialGroup()
                     .addGap(50, 50, 50)
                     .addComponent(recipeNameLbl)
                     .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(recipeNameTF, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                     .addGroup(mainPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                         .addComponent(typeComboBox, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -320,12 +335,12 @@ public class AddRecipeDialog extends javax.swing.JDialog {
                         .addComponent(unitLbl))
                     .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                     .addGroup(mainPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(ingredientNameInput, javax.swing.GroupLayout.PREFERRED_SIZE, 29, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addComponent(valueInput, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(ingredientNameTF, javax.swing.GroupLayout.PREFERRED_SIZE, 29, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(valueTF, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addComponent(unitComboBox, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGap(18, 18, 18)
                     .addComponent(ingredientButtonsPnl, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addContainerGap(227, Short.MAX_VALUE)))
+                    .addContainerGap(244, Short.MAX_VALUE)))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -346,25 +361,271 @@ public class AddRecipeDialog extends javax.swing.JDialog {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void typeComboBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_typeComboBoxActionPerformed
+    //METHODS
+    //refresh the ingredient list when the user adds or edit an ingredient
+    private void refreshIngredientList(){
+        ingredientListModel.clear(); //clean the current list model
+
+        for(Ingredient ingredient : currentIngredients){ //loop through all ingredients
+            ingredientListModel.addElement(
+                    ingredient.getName() + "     |      "
+                            + ingredient.getRequiredAmount() + " " + ingredient.getUnit()
+            ); //add the ingredient to the list model
+        }
+    }
+
+    //check if ingredient already exists on the currentIngredients
+    private boolean checkIngredientExists(String name){
+        for (Ingredient ingredient : currentIngredients){ //loop through all ingredients
+            if(ingredient.getName().equalsIgnoreCase(name.trim())){ //if ingredient name is the same as the one in the list, return true
+                return true;
+            }
+        }
+        return false; //no match found, return false
+    }
+
+    //show user that the ingredient already exists, give option to edit or cancel
+    private boolean confirmEditDuplicate(String message, String title){
+        Object[] options = {"Edit", "Cancel"};
+
+        int choice = JOptionPane.showOptionDialog(  //displays a dialog box with the options "edit" and "cancel"
+                this,
+                message,
+                title,
+                JOptionPane.DEFAULT_OPTION,
+                JOptionPane.WARNING_MESSAGE,
+                null,
+                options,
+                options[0] //edit = index 0, cancel = index 1
+        );
+
+        return choice == 0; //if user presses edit, return true, else return false
+    }
+
+    //clear the text field in the ingredient section, used after editing or excluding a value
+    private void clearTextFieldsIngredients(){
+        ingredientNameTF.setText("");
+        valueTF.setText("");
+        unitComboBox.setSelectedIndex(0);
+        ingredientNameTF.requestFocus();
+    }
+
+    //check if the recipe already exists by the name
+    private boolean checkRecipeExists(String recipeName){
+        for(Recipe recipe : recipeManager.getRecipes()){ //loop through all recipes
+            if(recipe.getName().equalsIgnoreCase(recipeName.trim())){
+                return true; //if the recipe name is the same as the one in the list, return true
+            }
+        }
+        return false; //no match found, return false
+    }
+
+    //refresh the cards and exit meal pop up in the MealPlannerGUI after adding or editing a recipe
+    private void refreshCardsAndExit(){
+        //refresh the cards in the MealPlannerGUI
+        mealPlannerGUI.refreshCards();
+        //close the AddRecipeDialog
+        dispose();
+    }
+
+    private void typeComboBoxActionPerformed(ActionEvent evt) {//GEN-FIRST:event_typeComboBoxActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_typeComboBoxActionPerformed
 
-    private void caloriesTFActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_caloriesTFActionPerformed
+    private void caloriesTFActionPerformed(ActionEvent evt) {//GEN-FIRST:event_caloriesTFActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_caloriesTFActionPerformed
 
-    private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
+    private void recipeNameTFActionPerformed(ActionEvent evt) {//GEN-FIRST:event_recipeNameTFActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField1ActionPerformed
+    }//GEN-LAST:event_recipeNameTFActionPerformed
 
-    private void fatTFActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_fatTFActionPerformed
+    private void fatTFActionPerformed(ActionEvent evt) {//GEN-FIRST:event_fatTFActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_fatTFActionPerformed
 
-    private void ingredientNameInputActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ingredientNameInputActionPerformed
+    private void ingredientNameTFActionPerformed(ActionEvent evt) {//GEN-FIRST:event_ingredientNameTFActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_ingredientNameInputActionPerformed
+    }//GEN-LAST:event_ingredientNameTFActionPerformed
+
+    private void saveMealBtnActionPerformed(ActionEvent evt) {//GEN-FIRST:event_saveMealBtnActionPerformed
+        //VARIABLES
+        String recipeName = recipeNameTF.getText();
+        String type = typeComboBox.getSelectedItem().toString();
+        int time, calories, carbs, protein, fat;
+        
+        //VALIDATE INT VARIABLES
+        //TODO: proper validation message
+        try {
+            time = (int) timeJSpinner.getValue();
+            calories = Integer.parseInt(caloriesTF.getText());
+            carbs = Integer.parseInt(carbsTF.getText());
+            protein = Integer.parseInt(proteinTF.getText());
+            fat = Integer.parseInt(fatTF.getText());
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Please enter valid numbers in all fields");
+            return;
+        }
+
+        //make sure int variables are greater than 0
+        if (recipeName.isEmpty() || time <= 0 || calories <= 0 || carbs <= 0 || protein <= 0 || fat <= 0) {
+            JOptionPane.showMessageDialog(this, "Please fill in all fields with valid values");
+            return;
+        }
+
+        //check if the ingredient list is empty
+        if(currentIngredients.isEmpty()){
+            JOptionPane.showMessageDialog(this, "Please add at least one ingredient");
+            return;
+        }
+
+        //check if recipe already exists
+        if(checkRecipeExists(recipeName)){
+            //run this if the recipe already exists
+            JOptionPane.showMessageDialog(this, "Recipe already exists");
+            //TODO: better message response, with the recipe details
+            
+            //search for the recipe by name and get the recipe object
+            Recipe existingRecipe = recipeManager.searchRecipeByName(recipeName);
+
+            //check if the user wants to edit the recipe or cancel
+            if(existingRecipe != null  && confirmEditDuplicate("Duplicate recipe", "Recipe Exists")){
+                //run this if the user wants to edit the recipe
+                Recipe updatedRecipe = new Recipe(
+                        existingRecipe.getId(),
+                        recipeName.trim(),
+                        time,
+                        type,
+                        calories,
+                        protein,
+                        fat,
+                        carbs,
+                        currentIngredients
+                );
+                recipeManager.editRecipe(updatedRecipe); //edit the recipe in the recipe manager
+                recipeManager.saveToFile();
+                JOptionPane.showMessageDialog(this, "Recipe updated successfully");
+                refreshCardsAndExit();
+                return; 
+            }
+        }
+
+        //MEAL DOESN'T EXIST ADD IT TO THE LIST
+        Recipe newRecipe = new Recipe(recipeName, carbs, fat, protein, calories, type, time, currentIngredients);
+        recipeManager.addRecipe(newRecipe); //add the recipe to the recipe manager
+        recipeManager.saveToFile(); //save the recipe to file
+        currentIngredients.clear(); //clear the current ingredients list
+
+        JOptionPane.showMessageDialog(this, "Recipe added successfully");
+        refreshCardsAndExit();
+
+    }//GEN-LAST:event_saveMealBtnActionPerformed
+
+    private void deleteIngredientBtnActionPerformed(java.awt.event.ActionEvent evt) {
+        //GEN-FIRST:event_deleteIngredientBtnActionPerformed
+        //get the selected index from the ingredients list
+        int selectedIndex = ingredientsList.getSelectedIndex();
+
+        //check if an ingredient is selected
+        if (selectedIndex < 0) {
+            JOptionPane.showMessageDialog(this, "Please select an ingredient to delete");
+            return;
+        }
+
+        //remove the ingredient from the currentIngredients list
+        currentIngredients.remove(selectedIndex);
+
+        //refresh the ingredient list UI
+        refreshIngredientList();
+
+        //clear the text fields
+        clearTextFieldsIngredients();
+    }//GEN-LAST:event_deleteIngredientBtnActionPerformed
+
+    private void cancelMealBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cancelMealBtnActionPerformed
+        //TODO: adding a confirmation dialog to ask the user if they are sure they want to cancel
+        dispose(); // Close the dialog window
+    }//GEN-LAST:event_cancelMealBtnActionPerformed
+
+    private void ingredientsListMouseClicked(java.awt.event.MouseEvent evt) {
+        //this function is called when the user clicks on an ingredient in the list
+        int index = ingredientsList.getSelectedIndex(); //get the index of the selected ingredient
+
+        //get the ingredient from the pending ingredients list, and set the values of the text fields
+        if(index >= 0){
+            Ingredient ingredient = currentIngredients.get(index);
+            ingredientNameTF.setText(ingredient.getName());
+            valueTF.setText(String.valueOf(ingredient.getRequiredAmount()));
+            unitComboBox.setSelectedItem(ingredient.getUnit());
+        }
+    }                                            
+
+    private void addAndEditIngredientBtnActionPerformed(ActionEvent evt) {
+        //INPUT VALIDATION AND VARIABLES
+
+        String ingredientName = ingredientNameTF.getText();
+        String ingredientUnit = unitComboBox.getSelectedItem().toString();
+        boolean ingredientExist;
+        double requiredAmount;
+
+        //check if the value is a number
+        try{
+            requiredAmount = Double.parseDouble(valueTF.getText());
+        }catch(NumberFormatException ex){ //catch if the value is not a number
+            JOptionPane.showMessageDialog(this,
+                    "Please enter a valid value, must be greater than 0");
+            return;
+        }
+
+        if(requiredAmount <= 0){ //check if the value is greater than 0
+            JOptionPane.showMessageDialog(this,
+                    "Please enter a valid value, must be greater than 0");
+            return;
+        }
+
+        if(ingredientName.isEmpty() || ingredientUnit.isEmpty()){ //check if all fields are filled
+            JOptionPane.showMessageDialog(null, "Please fill in all fields");
+            return;
+        }
+
+        //CHECK IF INGREDIENT ALREADY EXISTS IN THE LIST
+        ingredientExist = checkIngredientExists(ingredientName); //returns true if the ingredient already exists, false if not
+
+        if(ingredientExist){
+            //run this if the ingredient already exists
+            //TODO: better messaqe response, with the ingredient details
+            if(confirmEditDuplicate("This ingredient already exists", "Duplicated Ingredient") ){ //show the user that the ingredient already exists and give an option to edit or cancel
+                //executes if the user presses "edit"
+                for(int i = 0; i < currentIngredients.size(); i++){
+                    Ingredient ingredient = currentIngredients.get(i); //get the ingredient from the pending list
+
+                    if(ingredient.getName().equalsIgnoreCase(ingredientName)){
+                        //create a new ingredient object with the updated values
+                        Ingredient updatedIngredient = new Ingredient(ingredient.getId(), ingredientName, requiredAmount, ingredientUnit);
+                        currentIngredients.set(i, updatedIngredient); //replace the old ingredient with the new one
+                        refreshIngredientList();
+                        clearTextFieldsIngredients();
+                        return;
+                    }
+
+                }
+
+
+            }
+        }
+
+        //INGREDIENT DOES NOT EXIST, ADD IT TO THE LIST
+        //create a new ingredient object
+        Ingredient newIngredient = new Ingredient(ingredientName, requiredAmount, ingredientUnit);
+        currentIngredients.add(newIngredient); //add the ingredient to the pending list
+
+        //UPDATE THE GUI LIST MODEL
+        refreshIngredientList();
+
+        //CLEAR THE TEXT FIELDS
+        clearTextFieldsIngredients(); //clear the text fields after adding a new ingredient
+
+    }                                                       
 
     /**
      * @param args the command line arguments
@@ -376,25 +637,25 @@ public class AddRecipeDialog extends javax.swing.JDialog {
          * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
          */
         try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+            for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
                 if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    UIManager.setLookAndFeel(info.getClassName());
                     break;
                 }
             }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (ReflectiveOperationException | UnsupportedLookAndFeelException ex) {
+            logger.log(Level.SEVERE, null, ex);
         }
         //</editor-fold>
 
         /* Create and display the dialog */
-        java.awt.EventQueue.invokeLater(new Runnable() {
+        EventQueue.invokeLater(new Runnable() {
             @Override
             public void run() {
-                AddRecipeDialog dialog = new AddRecipeDialog(new javax.swing.JFrame(), true);
-                dialog.addWindowListener(new java.awt.event.WindowAdapter() {
+                AddRecipeDialog dialog = new AddRecipeDialog(new JFrame(), true);
+                dialog.addWindowListener(new WindowAdapter() {
                     @Override
-                    public void windowClosing(java.awt.event.WindowEvent e) {
+                    public void windowClosing(WindowEvent e) {
                         System.exit(0);
                     }
                 });
@@ -404,23 +665,21 @@ public class AddRecipeDialog extends javax.swing.JDialog {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton addBtn;
+    private javax.swing.JButton addAndEditIngredientBtn;
     private javax.swing.JLabel caloriesLbl;
     private javax.swing.JTextField caloriesTF;
     private javax.swing.JButton cancelMealBtn;
     private javax.swing.JLabel carbsLbl;
     private javax.swing.JTextField carbsTF;
     private javax.swing.JButton deleteIngredientBtn;
-    private javax.swing.JButton editIngredientBtn;
     private javax.swing.JLabel fatLbl;
     private javax.swing.JTextField fatTF;
     private javax.swing.JPanel ingredientButtonsPnl;
     private javax.swing.JLabel ingredientLbl;
-    private javax.swing.JTextField ingredientNameInput;
     private javax.swing.JLabel ingredientNameLbl;
+    private javax.swing.JTextField ingredientNameTF;
     private javax.swing.JScrollPane ingredientScrollPane;
     private javax.swing.JList<String> ingredientsList;
-    private javax.swing.JTextField jTextField1;
     private javax.swing.JPanel mainPnl;
     private javax.swing.JLabel minLbl;
     private javax.swing.JLabel nutritionLbl;
@@ -428,6 +687,7 @@ public class AddRecipeDialog extends javax.swing.JDialog {
     private javax.swing.JTextField proteinTF;
     private javax.swing.JLabel recipeNameLbl;
     private javax.swing.JLabel recipeNameLbl1;
+    private javax.swing.JTextField recipeNameTF;
     private javax.swing.JButton saveMealBtn;
     private javax.swing.JSpinner timeJSpinner;
     private javax.swing.JLabel titleLbl;
@@ -435,7 +695,7 @@ public class AddRecipeDialog extends javax.swing.JDialog {
     private javax.swing.JLabel typeLbl;
     private javax.swing.JComboBox<String> unitComboBox;
     private javax.swing.JLabel unitLbl;
-    private javax.swing.JTextField valueInput;
     private javax.swing.JLabel valueLbl;
+    private javax.swing.JTextField valueTF;
     // End of variables declaration//GEN-END:variables
 }
