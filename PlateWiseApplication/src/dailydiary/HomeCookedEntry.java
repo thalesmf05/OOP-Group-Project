@@ -31,7 +31,7 @@ public class HomeCookedEntry extends FoodEntry {
     }
     
     //setter
-    public void setIndreadients(String ingredients){
+    public void setIngredients(String ingredients){
         validateText(ingredients, "Ingredients");
         this.ingredients = ingredients.trim();
     }
