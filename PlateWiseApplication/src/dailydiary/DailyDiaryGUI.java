@@ -15,6 +15,10 @@ import javax.swing.table.DefaultTableModel;
 public class DailyDiaryGUI extends javax.swing.JPanel {
     
     private final DailyDiaryManager diaryManager = new DailyDiaryManager();
+    private static final double CALORIE_GOAL = 2500;
+    private static final double PROTEIN_GOAL = 150;
+    private static final double CARBS_GOAL = 300;
+    private static final double FAT_GOAL = 80;
     /**
      * Creates new form dailydiaryGUI
      */
@@ -59,8 +63,62 @@ public class DailyDiaryGUI extends javax.swing.JPanel {
        }
        
        mealsTab.setModel(model);
+       updateNutritionProgress();
     }
+    
+    private void updateNutritionProgress() {
+        double totalCalories =0;
+        double totalProtein =0;
+        double totalCarbs =0;
+        double totalFat =0;
+        
+        //calculate totals from all food entries
+        
+        for(FoodEntry entry :  diaryManager.getEntries()){
+            totalCalories += entry.getCalories();
+            totalProtein += entry.getProtein();
+            totalCarbs += entry.getCarbs();
+            totalFat += entry.getFat();
+        }
+        
+        // update nutrition labels
+        caloriesValueLbl.setText(
+                String.format("%.0f / %.0f kcal",
+                        totalCalories, CALORIE_GOAL)
+        );
+        
+        proteinValueLbl.setText(
+                String.format("%.1f / %.0f g",
+                        totalProtein, PROTEIN_GOAL)
+        );
+        
+        carbsValueLbl.setText(
+                String.format("%.1f / %.0f g",
+                        totalCarbs, CARBS_GOAL)
+        );
+        
+        fatValueLbl.setText(
+                String.format("%.1f / %.0f kcal",
+                        totalFat, FAT_GOAL)
+        );
+        
+        // update progress bars
+        proteinProgressBar.setValue(
+                calculatePercentage(totalProtein, PROTEIN_GOAL)
+        );
 
+        carbsProgressBar.setValue(
+                calculatePercentage(totalCarbs, CARBS_GOAL)
+        );
+
+        fatProgressBar.setValue(
+                calculatePercentage(totalFat, FAT_GOAL)
+        );
+    }
+   
+    private int calculatePercentage(double current, double goal){
+        return(int) Math.min(100, Math.round((current / goal) * 100));
+    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
