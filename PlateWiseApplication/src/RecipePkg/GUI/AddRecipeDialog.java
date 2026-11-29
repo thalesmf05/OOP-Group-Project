@@ -24,8 +24,8 @@ public class AddRecipeDialog extends JDialog {
     private static final Logger logger = Logger.getLogger(AddRecipeDialog.class.getName());
     private final ArrayList<Ingredient> currentIngredients = new ArrayList<>();
     private final DefaultListModel<String> ingredientListModel = new DefaultListModel<>();
-    private final RecipeManager recipeManager = new RecipeManager();
-
+    private MealPlannerGUI mealPlannerGUI = new MealPlannerGUI();
+    private RecipeManager recipeManager = new RecipeManager();
     /**
      * Creates new form AddRecipeDialog
      */
@@ -420,6 +420,14 @@ public class AddRecipeDialog extends JDialog {
         return false; //no match found, return false
     }
 
+    //refresh the cards and exit meal pop up in the MealPlannerGUI after adding or editing a recipe
+    private void refreshCardsAndExit(){
+        //refresh the cards in the MealPlannerGUI
+        mealPlannerGUI.refreshCards();
+        //close the AddRecipeDialog
+        dispose();
+    }
+
     private void typeComboBoxActionPerformed(ActionEvent evt) {//GEN-FIRST:event_typeComboBoxActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_typeComboBoxActionPerformed
@@ -445,6 +453,7 @@ public class AddRecipeDialog extends JDialog {
         String recipeName = recipeNameTF.getText();
         String type = typeComboBox.getSelectedItem().toString();
         int time, calories, carbs, protein, fat;
+        
         //VALIDATE INT VARIABLES
         //TODO: proper validation message
         try {
@@ -467,12 +476,16 @@ public class AddRecipeDialog extends JDialog {
         //check if the ingredient list is empty
         if(currentIngredients.isEmpty()){
             JOptionPane.showMessageDialog(this, "Please add at least one ingredient");
+            return;
         }
 
         //check if recipe already exists
         if(checkRecipeExists(recipeName)){
+            //run this if the recipe already exists
             JOptionPane.showMessageDialog(this, "Recipe already exists");
             //TODO: better message response, with the recipe details
+            
+            //search for the recipe by name and get the recipe object
             Recipe existingRecipe = recipeManager.searchRecipeByName(recipeName);
 
             //check if the user wants to edit the recipe or cancel
@@ -492,7 +505,7 @@ public class AddRecipeDialog extends JDialog {
                 recipeManager.editRecipe(updatedRecipe); //edit the recipe in the recipe manager
                 recipeManager.saveToFile();
                 JOptionPane.showMessageDialog(this, "Recipe updated successfully");
-
+                refreshCardsAndExit();
                 return; 
             }
         }
@@ -504,10 +517,12 @@ public class AddRecipeDialog extends JDialog {
         currentIngredients.clear(); //clear the current ingredients list
 
         JOptionPane.showMessageDialog(this, "Recipe added successfully");
+        refreshCardsAndExit();
 
     }//GEN-LAST:event_saveMealBtnActionPerformed
 
-    private void deleteIngredientBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_deleteIngredientBtnActionPerformed
+    private void deleteIngredientBtnActionPerformed(java.awt.event.ActionEvent evt) {
+        //GEN-FIRST:event_deleteIngredientBtnActionPerformed
         //get the selected index from the ingredients list
         int selectedIndex = ingredientsList.getSelectedIndex();
 

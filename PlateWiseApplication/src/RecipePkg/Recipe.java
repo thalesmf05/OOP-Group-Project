@@ -71,7 +71,7 @@ public class Recipe implements Serializable {
         return timeInMinutes;
     }
 
-    public String getMealType() {
+    public String getRecipeType() {
         return mealType;
     }
 

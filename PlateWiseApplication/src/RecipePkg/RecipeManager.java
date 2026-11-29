@@ -22,6 +22,8 @@ public class RecipeManager implements Persistency.FileStorage {
 
         try {
             f = new File("data/recipes.dat");
+            f.getParentFile().mkdirs(); //create the data folder if it doesn't exist
+
             fStream = new FileOutputStream(f);
             oStream = new ObjectOutputStream(fStream);
 
@@ -42,7 +44,7 @@ public class RecipeManager implements Persistency.FileStorage {
 
         try {
             f = new File("data/recipes.dat");
-      
+
             fStream = new FileInputStream(f);
             oStream = new ObjectInputStream(fStream);
 
