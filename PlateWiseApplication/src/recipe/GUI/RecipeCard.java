@@ -2,22 +2,31 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
-package RecipePkg.GUI;
+package recipe.GUI;
 
-import RecipePkg.Recipe;
+import recipe.Recipe;
+import recipe.RecipeManager;
+
+import javax.swing.JOptionPane;
 
 /**
  *
- * @author thale
+ * @author Thales Ferrari
  */
 public class RecipeCard extends javax.swing.JPanel {
-
+    private final Recipe recipe;
+    private final RecipeManager recipeManager;
+    private final MealPlannerGUI mealPlannerGUI;
     /**
      * Creates new form RecipeCard
      */
-    public RecipeCard(Recipe recipe) {
+    public RecipeCard(Recipe recipe, RecipeManager recipeManager, MealPlannerGUI mealPlannerGUI) {
+        this.recipe = recipe;
+        this.recipeManager = recipeManager;
+        this.mealPlannerGUI = mealPlannerGUI;
         //constructor that takes a recipe object as a parameter and initializes the labels with the recipe's information
         initComponents();
+        setPreferredSize(new java.awt.Dimension(350, 320));
 
         recipeNameLbl.setText(recipe.getName());
         timeLbl.setText(recipe.getTimeInMinutes() + " min");
@@ -82,6 +91,7 @@ public class RecipeCard extends javax.swing.JPanel {
 
         deleteBtn.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
         deleteBtn.setText("Delete");
+        deleteBtn.addActionListener(this::deleteBtnActionPerformed);
 
         viewBtn.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
         viewBtn.setText("View");
@@ -117,7 +127,7 @@ public class RecipeCard extends javax.swing.JPanel {
                         .addComponent(carbsLbl)
                         .addGap(18, 18, 18)
                         .addComponent(carbsValueLbl)))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 46, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(deleteBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(layout.createSequentialGroup()
@@ -169,6 +179,55 @@ public class RecipeCard extends javax.swing.JPanel {
                 .addContainerGap(29, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
+
+    private void deleteBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_deleteBtnActionPerformed
+
+        //prompt the user to confirm the deletion of the recipe
+        int confirmation = JOptionPane.showConfirmDialog(
+                this,
+                "Are you sure you want to delete the recipe: " + recipe.getName() + "?",
+                "Confirm Deletion",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        //run the deletion logic if the user confirms the deletion
+        if (confirmation == JOptionPane.YES_OPTION) {
+            try {
+                recipeManager.deleteRecipe(recipe);
+                JOptionPane.showMessageDialog(
+                        this,
+                        recipe.getName() + " was successfully deleted!",
+                        "Recipe Deleted",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+                // Refresh the recipe cards display
+                if (getParent() != null) {
+                    //save alteration to the recipe manager and save to file
+                    recipeManager.saveToFile();
+
+                    //refresh the cards in the MealPlannerGUI
+                    mealPlannerGUI.refreshCards();
+                }
+            } catch (Exception e) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Error deleting recipe: " + e.getMessage(),
+                        "Deletion Error",
+                        JOptionPane.ERROR_MESSAGE
+                );
+            }
+        } else {
+            // User canceled the deletion, do nothing
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Recipe deletion was canceled.",
+                    "Deletion Canceled",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        }
+
+    }//GEN-LAST:event_deleteBtnActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

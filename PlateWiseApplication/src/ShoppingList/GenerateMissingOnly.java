@@ -1,6 +1,6 @@
 package ShoppingList;
 
-import RecipePkg.Recipe;
+import recipe.Recipe;
 import pantry.Pantry;
 
 public class GenerateMissingOnly extends ShoppingListGenerator{

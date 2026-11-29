@@ -1,6 +1,6 @@
 package ShoppingList;
 
-import RecipePkg.Recipe;
+import recipe.Recipe;
 import pantry.Pantry;
 
 public class GenerateAll extends ShoppingListGenerator{

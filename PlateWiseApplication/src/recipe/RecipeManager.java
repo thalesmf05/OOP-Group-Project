@@ -2,7 +2,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package RecipePkg;
+package recipe;
 
 import java.io.*;
 import java.util.ArrayList;
@@ -10,7 +10,7 @@ import javax.swing.JOptionPane;
 
 /**
  *
- * @author thale
+ * @author Thales Ferrari
  */
 public class RecipeManager implements Persistency.FileStorage {
     @Override
@@ -81,17 +81,23 @@ public class RecipeManager implements Persistency.FileStorage {
 
     //there is no need to get the id from the old recipe object as the new object was created using the same id on the recipe constructor
     public void editRecipe(Recipe updatedRecipe){ //replace the old recipe with the updated recipe
-        recipes.set(updatedRecipe.getId(), updatedRecipe);
+        for (int i = 0; i < recipes.size(); i++) {
+            if (recipes.get(i).getId() == updatedRecipe.getId()) {
+                recipes.set(i, updatedRecipe);
+                return;
+            }
+        }
+        throw new IllegalArgumentException("Recipe not found: " + updatedRecipe.getId());
     }
 
-    public void removeRecipe(Recipe recipe){
+    public void deleteRecipe(Recipe recipe){
         recipes.remove(recipe);
     }
 
     //SEARCH METHODS
     public Recipe searchRecipeByName(String name) {
         for (Recipe recipe : recipes) {
-            if (recipe.getName().equals(name)) {
+            if (recipe.getName().equalsIgnoreCase(name.trim())) {
                 return recipe; //return the recipe if it is found
             }
         }

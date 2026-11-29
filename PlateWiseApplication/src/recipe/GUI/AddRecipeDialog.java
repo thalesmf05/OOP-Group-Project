@@ -2,10 +2,10 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JDialog.java to edit this template
  */
-package RecipePkg.GUI;
-import RecipePkg.RecipeManager;
-import RecipePkg.Ingredient;
-import RecipePkg.Recipe;
+package recipe.GUI;
+import recipe.RecipeManager;
+import recipe.Ingredient;
+import recipe.Recipe;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
@@ -17,20 +17,24 @@ import java.util.logging.Logger;
 
 /**
  *
- * @author thales
+ * @author Thales Ferrari
  */
 public class AddRecipeDialog extends JDialog {
     
     private static final Logger logger = Logger.getLogger(AddRecipeDialog.class.getName());
     private final ArrayList<Ingredient> currentIngredients = new ArrayList<>();
     private final DefaultListModel<String> ingredientListModel = new DefaultListModel<>();
-    private MealPlannerGUI mealPlannerGUI = new MealPlannerGUI();
-    private RecipeManager recipeManager = new RecipeManager();
+    private final MealPlannerGUI mealPlannerGUI;
+    private final RecipeManager recipeManager;
     /**
      * Creates new form AddRecipeDialog
      */
-    public AddRecipeDialog(Frame parent, boolean modal) {
+    public AddRecipeDialog(Frame parent, boolean modal, MealPlannerGUI mealPlannerGUI, RecipeManager recipeManager) {
         super(parent, modal);
+
+        //object injection, instead of creating a new object pass it from the main gui java class
+        this.mealPlannerGUI = mealPlannerGUI;
+        this.recipeManager = recipeManager;
         initComponents();
         ingredientsList.setModel(ingredientListModel);
         setSize(650, 650);
@@ -129,7 +133,7 @@ public class AddRecipeDialog extends JDialog {
 
         recipeNameLbl.setFont(new java.awt.Font("SansSerif", 0, 13)); // NOI18N
         recipeNameLbl.setForeground(new java.awt.Color(255, 255, 255));
-        recipeNameLbl.setText("RecipePkg Name");
+        recipeNameLbl.setText("recipe Name");
 
         proteinLbl.setFont(new java.awt.Font("SansSerif", 0, 13)); // NOI18N
         proteinLbl.setForeground(new java.awt.Color(255, 255, 255));
@@ -137,7 +141,7 @@ public class AddRecipeDialog extends JDialog {
 
         titleLbl.setFont(new java.awt.Font("SansSerif", 1, 24)); // NOI18N
         titleLbl.setForeground(new java.awt.Color(255, 255, 255));
-        titleLbl.setText("Add RecipePkg");
+        titleLbl.setText("Add recipe");
 
         fatTF.addActionListener(this::fatTFActionPerformed);
 
@@ -181,7 +185,7 @@ public class AddRecipeDialog extends JDialog {
         unitLbl.setText("Unit");
 
         saveMealBtn.setFont(new java.awt.Font("SansSerif", 1, 13)); // NOI18N
-        saveMealBtn.setText("Save RecipePkg");
+        saveMealBtn.setText("Save recipe");
         saveMealBtn.addActionListener(this::saveMealBtnActionPerformed);
 
         fatLbl.setFont(new java.awt.Font("SansSerif", 0, 13)); // NOI18N
@@ -423,7 +427,9 @@ public class AddRecipeDialog extends JDialog {
     //refresh the cards and exit meal pop up in the MealPlannerGUI after adding or editing a recipe
     private void refreshCardsAndExit(){
         //refresh the cards in the MealPlannerGUI
-        mealPlannerGUI.refreshCards();
+        if (mealPlannerGUI != null) {
+            mealPlannerGUI.refreshCards();
+        }
         //close the AddRecipeDialog
         dispose();
     }
@@ -482,14 +488,13 @@ public class AddRecipeDialog extends JDialog {
         //check if recipe already exists
         if(checkRecipeExists(recipeName)){
             //run this if the recipe already exists
-            JOptionPane.showMessageDialog(this, "Recipe already exists");
             //TODO: better message response, with the recipe details
             
             //search for the recipe by name and get the recipe object
             Recipe existingRecipe = recipeManager.searchRecipeByName(recipeName);
 
             //check if the user wants to edit the recipe or cancel
-            if(existingRecipe != null  && confirmEditDuplicate("Duplicate recipe", "Recipe Exists")){
+            if(existingRecipe != null  && confirmEditDuplicate("Do you want to edit the current recipe?", "Recipe Exists")){
                 //run this if the user wants to edit the recipe
                 Recipe updatedRecipe = new Recipe(
                         existingRecipe.getId(),
@@ -504,21 +509,21 @@ public class AddRecipeDialog extends JDialog {
                 );
                 recipeManager.editRecipe(updatedRecipe); //edit the recipe in the recipe manager
                 recipeManager.saveToFile();
+                currentIngredients.clear();
+
                 JOptionPane.showMessageDialog(this, "Recipe updated successfully");
                 refreshCardsAndExit();
-                return; 
             }
+        }else {
+            //MEAL DOESN'T EXIST ADD IT TO THE LIST
+            Recipe newRecipe = new Recipe(recipeName, carbs, fat, protein, calories, type, time, currentIngredients);
+            recipeManager.addRecipe(newRecipe); //add the recipe to the recipe manager
+            recipeManager.saveToFile(); //save the recipe to file
+            currentIngredients.clear(); //clear the current ingredients list
+
+            JOptionPane.showMessageDialog(this, "Recipe added successfully");
+            refreshCardsAndExit();
         }
-
-        //MEAL DOESN'T EXIST ADD IT TO THE LIST
-        Recipe newRecipe = new Recipe(recipeName, carbs, fat, protein, calories, type, time, currentIngredients);
-        recipeManager.addRecipe(newRecipe); //add the recipe to the recipe manager
-        recipeManager.saveToFile(); //save the recipe to file
-        currentIngredients.clear(); //clear the current ingredients list
-
-        JOptionPane.showMessageDialog(this, "Recipe added successfully");
-        refreshCardsAndExit();
-
     }//GEN-LAST:event_saveMealBtnActionPerformed
 
     private void deleteIngredientBtnActionPerformed(java.awt.event.ActionEvent evt) {
@@ -652,7 +657,9 @@ public class AddRecipeDialog extends JDialog {
         EventQueue.invokeLater(new Runnable() {
             @Override
             public void run() {
-                AddRecipeDialog dialog = new AddRecipeDialog(new JFrame(), true);
+                RecipeManager manager = new RecipeManager();
+                manager.loadFromFile();
+                AddRecipeDialog dialog = new AddRecipeDialog(new JFrame(), true, null, manager);
                 dialog.addWindowListener(new WindowAdapter() {
                     @Override
                     public void windowClosing(WindowEvent e) {
