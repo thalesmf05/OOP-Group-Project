@@ -35,7 +35,7 @@ public class DailyDiaryGUI extends javax.swing.JPanel {
     private void refreshMealsTable(){
        DefaultTableModel model = new DefaultTableModel(
                 new String[]{
-                    "Time", "Food Item", "Quantity",
+                    "Meal Type", "Food Item", "Quantity",
                     "Calories", "Macros", "Actions"
                 }, 0 
        );

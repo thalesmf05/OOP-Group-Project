@@ -237,7 +237,7 @@ public class AddMealGUI extends javax.swing.JFrame {
             
             int choice = javax.swing.JOptionPane.showOptionDialog(
                     this, 
-                    "Choose the food ewntry type:", 
+                    "Choose the food entry type:", 
                     "Food Entry Type", 
                     javax.swing.JOptionPane.DEFAULT_OPTION, 
                     javax.swing.JOptionPane.QUESTION_MESSAGE, 
@@ -280,10 +280,15 @@ public class AddMealGUI extends javax.swing.JFrame {
             
             try{
                 diaryManager.saveToFile("daily_diary.txt");
+                
             } catch (java.io.IOException ex){
+                
+                diaryManager.removeEntry(entry);
+                
                 javax.swing.JOptionPane.showMessageDialog(
                         this, "Meal added, but file saving failed: " + ex.getMessage()
                 );
+                return;
             }
             
             onSaved.run();
@@ -302,7 +307,7 @@ public class AddMealGUI extends javax.swing.JFrame {
     }//GEN-LAST:event_saveMealBtnActionPerformed
 
     private void cancelBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cancelBtnActionPerformed
-        // TODO add your handling code here:
+        dispose();
     }//GEN-LAST:event_cancelBtnActionPerformed
 
     private void caloriesTxtActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_caloriesTxtActionPerformed

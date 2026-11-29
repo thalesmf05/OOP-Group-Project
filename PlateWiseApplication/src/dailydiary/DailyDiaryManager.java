@@ -36,6 +36,10 @@ public class DailyDiaryManager implements FileSavable{
         entries.add(entry);
     }
     
+    public boolean removeEntry(FoodEntry entry){
+        return entries.remove(entry);
+    }
+    
     // display and also retrieve all entries
     public ArrayList<FoodEntry> getEntries(){
         return new ArrayList<>(entries);
