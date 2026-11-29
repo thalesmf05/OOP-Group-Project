@@ -1,5 +1,8 @@
 package ShoppingList;
-
+/**
+ *
+ * @author Thales Ferrari
+ */
 public class ShoppingListItem {
 
     //VARIABLES

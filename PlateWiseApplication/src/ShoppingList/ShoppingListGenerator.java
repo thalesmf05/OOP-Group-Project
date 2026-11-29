@@ -1,5 +1,8 @@
 package ShoppingList;
-
+/**
+ *
+ * @author Thales Ferrari
+ */
 import recipe.Recipe;
 import pantry.Pantry;
 
