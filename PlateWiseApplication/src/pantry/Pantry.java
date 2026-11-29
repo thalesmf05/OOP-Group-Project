@@ -2,26 +2,22 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-
 package pantry;
 import java.util.ArrayList; //adds import for arraylist
-
 /**
- *
  * @author Merlin M
  */
 public class Pantry implements java.io.Serializable {
-    
     //creates an array list that will hold all of the items in the pantry
     private ArrayList<PantryItem> items;
-
+    
     //constructor
     public Pantry() {
         //inialises the items array
         this.items = new ArrayList<>();
     }
-    
-    //getter - returns copy of pantry items so other classes can use the list
+
+    // getter - returns the pantry items so other classes can access the list
     public ArrayList<PantryItem> getItems() {
         return items;
     }
@@ -35,12 +31,17 @@ public class Pantry implements java.io.Serializable {
     public void removeItem(PantryItem item) {
         items.remove(item);
     }
-    
+
     // updates the quantity of a pantry item using its index in the ArrayList
     public void updateQuantity(int index, double quantity) {
+        // checks if the index is valid
+        if (index < 0 || index >= items.size()) {
+            return;
+        }
+        // updates the quantity of the selected pantry item
         items.get(index).setQuantity(quantity);
     }
-    
+
     // creates a method that searches the pantry for items matching the criteria
     public ArrayList<PantryItem> searchItem(String foodName) {
         // creates temp ArrayList that willl store the matching pantry items
@@ -54,7 +55,7 @@ public class Pantry implements java.io.Serializable {
         }
         return results;//returns the search results
     }
-    
+
     //creates a method that finds the expiring items
     public ArrayList<PantryItem> getExpiringItems(int days) {
         // creates an ArrayList to store items that are near expiry
@@ -69,5 +70,4 @@ public class Pantry implements java.io.Serializable {
         }
         return expiringItems; // returns the epxiring items
     }
-
 }
