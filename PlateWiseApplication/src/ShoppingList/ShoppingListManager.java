@@ -7,42 +7,32 @@ import java.util.ArrayList;
 
 public class ShoppingListManager {
     //VARIABLES
-    private ArrayList<ShoppingListItem> items = new ArrayList<>();
-    private ArrayList<ShoppingListItem> boughtItems = new ArrayList<>(); //list of items that have been bought this will be handled in the GUI
+    private ArrayList<ShoppingListItem> shoppingListItems = new ArrayList<>();
 
     //CONSTRUCTOR
     public ShoppingListManager(){
     }
 
     //GETTERS AND SETTERS
-    public ArrayList<ShoppingListItem> getItems(){
-        return items;
-    }
-
-    public void setBoughtItems(ArrayList<ShoppingListItem> boughtItems) {
-        this.boughtItems = boughtItems;
+    public ArrayList<ShoppingListItem> getShoppingListItems(){
+        return shoppingListItems;
     }
 
     //SHOPPING LIST MANAGEMENT METHODS
     public void addItem(ShoppingListItem item){
-        items.add(item);
+        shoppingListItems.add(item);
     }
 
     public void removeItem(ShoppingListItem item){
-        items.remove(item);
+        shoppingListItems.remove(item);
     }
 
-    public void editItem(ShoppingListItem updatedItem){
-        items.set(updatedItem.getId(), updatedItem);
-    }
+//    public void editItem(ShoppingListItem updatedItem){
+//        shoppingListItems.set(updatedItem.getId(), updatedItem);
+//    }
 
-    public void removeBoughtItems(){ //removes all the items that have been bought
-        items.removeAll(boughtItems);
-    }
 
     public void clearList(){
-        items.clear();
+        shoppingListItems.clear();
     }
-
-
 }

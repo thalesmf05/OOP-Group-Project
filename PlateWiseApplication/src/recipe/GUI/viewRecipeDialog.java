@@ -4,21 +4,96 @@
  */
 package recipe.GUI;
 
+import ShoppingList.GenerateAll;
+import ShoppingList.GenerateMissing;
+import pantry.Pantry;
+import recipe.Ingredient;
+import recipe.Recipe;
+import ShoppingList.ShoppingListGenerator;
+import javax.swing.*;
+import javax.swing.plaf.basic.BasicScrollBarUI;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 /**
  *
- * @author thale
+ * @author Thales Ferrari
  */
-public class viewRecipeDialog extends javax.swing.JDialog {
+public class viewRecipeDialog extends JDialog {
     
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(viewRecipeDialog.class.getName());
+    private static final Logger logger = Logger.getLogger(viewRecipeDialog.class.getName());
+    private final Recipe recipe;
 
     /**
      * Creates new form viewRecipeDialog
      */
-    public viewRecipeDialog(java.awt.Frame parent, boolean modal) {
+    public viewRecipeDialog(Frame parent, boolean modal, Recipe recipe) {
         super(parent, modal);
+        this.recipe = recipe;
+
         initComponents();
+        ingredientsPnl.setLayout(new BoxLayout(ingredientsPnl, BoxLayout.Y_AXIS));
         setSize(650, 650);
+        setLocationRelativeTo(null); // Center the dialog on the screen
+        ingredientsScrollPnl.getVerticalScrollBar().setUI(
+                new BasicScrollBarUI() {
+
+                    @Override
+                    protected void configureScrollBarColors() {
+                        thumbColor = new Color(48, 68, 91);
+                        trackColor = new Color(48, 68, 91);
+                    }
+
+                    @Override
+                    protected JButton createDecreaseButton(int orientation) {
+                        return createZeroButton();
+                    }
+
+                    @Override
+                    protected JButton createIncreaseButton(int orientation) {
+                        return createZeroButton();
+                    }
+
+                    private JButton createZeroButton() {
+                        JButton button = new JButton();
+                        button.setPreferredSize(new Dimension(0, 0));
+                        button.setMinimumSize(new Dimension(0, 0));
+                        button.setMaximumSize(new Dimension(0, 0));
+                        return button;
+                    }
+                }
+        );
+        
+        // Set the recipe details
+        if (recipe != null) {
+            recipeNameLbl.setText(recipe.getName() + " - " + recipe.getTimeInMinutes() + " min");
+            recipeTypeLbl.setText(recipe.getRecipeType());
+            jLabel2.setText(recipe.getCalories() + " Kcal");
+            jLabel1.setText(recipe.getProtein() + " g");
+            jLabel3.setText(recipe.getCarbs() + " g");
+            jLabel4.setText(recipe.getFat() + " g");
+        }
+        
+        // Set the ingredients
+        ingredientsPnl.removeAll(); // Clear the panel
+        
+        //loop through the ingredients and add them to the panel
+        for (Ingredient ingredient : recipe.getIngredients()) {
+            JLabel ingredientLabel = new JLabel(ingredient.getName() + " - " + ingredient.getRequiredAmount() + " " + ingredient.getUnit());
+            ingredientLabel.setFont(new Font("SansSerif", 0, 14)); //font size and style
+            ingredientLabel.setForeground(new Color(255, 255, 255)); //white color
+            ingredientsPnl.add(ingredientLabel);
+        }
+        //revalidate and repaint the panel to show the new ingredients
+        ingredientsPnl.revalidate();
+        ingredientsPnl.repaint();
+
+        //set the scroll pane to the top of the panel
+        ingredientsScrollPnl.getVerticalScrollBar().setValue(0);
     }
 
     /**
@@ -30,210 +105,245 @@ public class viewRecipeDialog extends javax.swing.JDialog {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        viewRecipePnl = new javax.swing.JPanel();
-        recipeNameLbl = new javax.swing.JLabel();
-        recipeDetailsLbl = new javax.swing.JLabel();
-        recipeTypeLbl = new javax.swing.JLabel();
-        caloriesLbl = new javax.swing.JLabel();
-        proteinLbl = new javax.swing.JLabel();
-        carbsLbl = new javax.swing.JLabel();
-        fatLbl = new javax.swing.JLabel();
-        lineSeparator = new javax.swing.JSeparator();
-        ingredientsLbl = new javax.swing.JLabel();
-        ingredientsScrollPnl = new javax.swing.JScrollPane();
-        ingredientsPnl = new javax.swing.JPanel();
-        cancelBtn = new javax.swing.JButton();
-        addShopListBtn = new javax.swing.JButton();
-        jLabel1 = new javax.swing.JLabel();
-        jLabel2 = new javax.swing.JLabel();
-        jLabel3 = new javax.swing.JLabel();
-        jLabel4 = new javax.swing.JLabel();
+        viewRecipePnl = new JPanel();
+        recipeNameLbl = new JLabel();
+        recipeDetailsLbl = new JLabel();
+        recipeTypeLbl = new JLabel();
+        caloriesLbl = new JLabel();
+        proteinLbl = new JLabel();
+        carbsLbl = new JLabel();
+        fatLbl = new JLabel();
+        lineSeparator = new JSeparator();
+        ingredientsLbl = new JLabel();
+        ingredientsScrollPnl = new JScrollPane();
+        ingredientsPnl = new JPanel();
+        cancelBtn = new JButton();
+        addShopListBtn = new JButton();
+        jLabel1 = new JLabel();
+        jLabel2 = new JLabel();
+        jLabel3 = new JLabel();
+        jLabel4 = new JLabel();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
 
-        viewRecipePnl.setBackground(new java.awt.Color(48, 68, 91));
+        viewRecipePnl.setBackground(new Color(48, 68, 91));
 
-        recipeNameLbl.setFont(new java.awt.Font("SansSerif", 1, 24)); // NOI18N
-        recipeNameLbl.setForeground(new java.awt.Color(255, 255, 255));
+        recipeNameLbl.setFont(new Font("SansSerif", 1, 24)); // NOI18N
+        recipeNameLbl.setForeground(new Color(255, 255, 255));
         recipeNameLbl.setText("Spaghetti Bolognese - 30 min");
 
-        recipeDetailsLbl.setFont(new java.awt.Font("SansSerif", 1, 18)); // NOI18N
-        recipeDetailsLbl.setForeground(new java.awt.Color(255, 255, 255));
+        recipeDetailsLbl.setFont(new Font("SansSerif", 1, 18)); // NOI18N
+        recipeDetailsLbl.setForeground(new Color(255, 255, 255));
         recipeDetailsLbl.setText("Recipe Details");
 
-        recipeTypeLbl.setFont(new java.awt.Font("SansSerif", 1, 14)); // NOI18N
-        recipeTypeLbl.setForeground(new java.awt.Color(255, 255, 255));
+        recipeTypeLbl.setFont(new Font("SansSerif", 1, 14)); // NOI18N
+        recipeTypeLbl.setForeground(new Color(255, 255, 255));
         recipeTypeLbl.setText("Dinner");
 
-        caloriesLbl.setFont(new java.awt.Font("SansSerif", 1, 14)); // NOI18N
-        caloriesLbl.setForeground(new java.awt.Color(255, 255, 255));
+        caloriesLbl.setFont(new Font("SansSerif", 1, 14)); // NOI18N
+        caloriesLbl.setForeground(new Color(255, 255, 255));
         caloriesLbl.setText("Calories");
 
-        proteinLbl.setFont(new java.awt.Font("SansSerif", 1, 14)); // NOI18N
-        proteinLbl.setForeground(new java.awt.Color(255, 255, 255));
+        proteinLbl.setFont(new Font("SansSerif", 1, 14)); // NOI18N
+        proteinLbl.setForeground(new Color(255, 255, 255));
         proteinLbl.setText("Protein");
 
-        carbsLbl.setFont(new java.awt.Font("SansSerif", 1, 14)); // NOI18N
-        carbsLbl.setForeground(new java.awt.Color(255, 255, 255));
+        carbsLbl.setFont(new Font("SansSerif", 1, 14)); // NOI18N
+        carbsLbl.setForeground(new Color(255, 255, 255));
         carbsLbl.setText("Carbs");
 
-        fatLbl.setFont(new java.awt.Font("SansSerif", 1, 14)); // NOI18N
-        fatLbl.setForeground(new java.awt.Color(255, 255, 255));
+        fatLbl.setFont(new Font("SansSerif", 1, 14)); // NOI18N
+        fatLbl.setForeground(new Color(255, 255, 255));
         fatLbl.setText("Protein");
 
-        lineSeparator.setForeground(new java.awt.Color(255, 255, 255));
+        lineSeparator.setForeground(new Color(255, 255, 255));
 
-        ingredientsLbl.setFont(new java.awt.Font("SansSerif", 1, 18)); // NOI18N
-        ingredientsLbl.setForeground(new java.awt.Color(255, 255, 255));
+        ingredientsLbl.setFont(new Font("SansSerif", 1, 18)); // NOI18N
+        ingredientsLbl.setForeground(new Color(255, 255, 255));
         ingredientsLbl.setText("Ingredients");
 
-        ingredientsScrollPnl.setBackground(new java.awt.Color(48, 68, 91));
+        ingredientsScrollPnl.setBackground(new Color(48, 68, 91));
         ingredientsScrollPnl.setBorder(null);
-        ingredientsScrollPnl.setForeground(new java.awt.Color(255, 255, 255));
-        ingredientsScrollPnl.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        ingredientsScrollPnl.setForeground(new Color(255, 255, 255));
+        ingredientsScrollPnl.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
 
-        ingredientsPnl.setBackground(new java.awt.Color(48, 68, 91));
+        ingredientsPnl.setBackground(new Color(48, 68, 91));
 
-        javax.swing.GroupLayout ingredientsPnlLayout = new javax.swing.GroupLayout(ingredientsPnl);
+        GroupLayout ingredientsPnlLayout = new GroupLayout(ingredientsPnl);
         ingredientsPnl.setLayout(ingredientsPnlLayout);
         ingredientsPnlLayout.setHorizontalGroup(
-            ingredientsPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            ingredientsPnlLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
             .addGap(0, 573, Short.MAX_VALUE)
         );
         ingredientsPnlLayout.setVerticalGroup(
-            ingredientsPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            ingredientsPnlLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
             .addGap(0, 218, Short.MAX_VALUE)
         );
 
         ingredientsScrollPnl.setViewportView(ingredientsPnl);
 
-        cancelBtn.setFont(new java.awt.Font("SansSerif", 0, 15)); // NOI18N
+        cancelBtn.setFont(new Font("SansSerif", 0, 15)); // NOI18N
         cancelBtn.setText("Cancel");
+        cancelBtn.addActionListener(this::cancelBtnActionPerformed);
 
-        addShopListBtn.setFont(new java.awt.Font("SansSerif", 1, 15)); // NOI18N
+        addShopListBtn.setFont(new Font("SansSerif", 1, 15)); // NOI18N
         addShopListBtn.setText("Add to Shopping List");
         addShopListBtn.addActionListener(this::addShopListBtnActionPerformed);
 
-        jLabel1.setFont(new java.awt.Font("SansSerif", 1, 16)); // NOI18N
-        jLabel1.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel1.setFont(new Font("SansSerif", 1, 16)); // NOI18N
+        jLabel1.setForeground(new Color(255, 255, 255));
         jLabel1.setText("40 g");
 
-        jLabel2.setFont(new java.awt.Font("SansSerif", 1, 16)); // NOI18N
-        jLabel2.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel2.setFont(new Font("SansSerif", 1, 16)); // NOI18N
+        jLabel2.setForeground(new Color(255, 255, 255));
         jLabel2.setText("400 Kcal ");
 
         jLabel3.setFont(jLabel1.getFont());
-        jLabel3.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel3.setForeground(new Color(255, 255, 255));
         jLabel3.setText("40 g");
 
         jLabel4.setFont(jLabel1.getFont());
-        jLabel4.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel4.setForeground(new Color(255, 255, 255));
         jLabel4.setText("40 g");
 
-        javax.swing.GroupLayout viewRecipePnlLayout = new javax.swing.GroupLayout(viewRecipePnl);
+        GroupLayout viewRecipePnlLayout = new GroupLayout(viewRecipePnl);
         viewRecipePnl.setLayout(viewRecipePnlLayout);
         viewRecipePnlLayout.setHorizontalGroup(
-            viewRecipePnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            viewRecipePnlLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
             .addGroup(viewRecipePnlLayout.createSequentialGroup()
                 .addGap(25, 25, 25)
-                .addGroup(viewRecipePnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                .addGroup(viewRecipePnlLayout.createParallelGroup(GroupLayout.Alignment.TRAILING)
                     .addGroup(viewRecipePnlLayout.createSequentialGroup()
-                        .addGroup(viewRecipePnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                        .addGroup(viewRecipePnlLayout.createParallelGroup(GroupLayout.Alignment.TRAILING)
                             .addComponent(lineSeparator)
                             .addGroup(viewRecipePnlLayout.createSequentialGroup()
-                                .addComponent(recipeNameLbl, javax.swing.GroupLayout.PREFERRED_SIZE, 443, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(recipeNameLbl, GroupLayout.PREFERRED_SIZE, 443, GroupLayout.PREFERRED_SIZE)
                                 .addGap(54, 54, 54)
-                                .addComponent(recipeTypeLbl, javax.swing.GroupLayout.PREFERRED_SIZE, 63, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(recipeTypeLbl, GroupLayout.PREFERRED_SIZE, 63, GroupLayout.PREFERRED_SIZE)
                                 .addGap(0, 41, Short.MAX_VALUE)))
                         .addGap(24, 24, 24))
                     .addGroup(viewRecipePnlLayout.createSequentialGroup()
-                        .addGroup(viewRecipePnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                        .addGroup(viewRecipePnlLayout.createParallelGroup(GroupLayout.Alignment.TRAILING)
                             .addGroup(viewRecipePnlLayout.createSequentialGroup()
                                 .addComponent(caloriesLbl)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                 .addComponent(proteinLbl))
                             .addGroup(viewRecipePnlLayout.createSequentialGroup()
                                 .addComponent(carbsLbl)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                 .addComponent(fatLbl)))
                         .addGap(233, 233, 233))
-                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, viewRecipePnlLayout.createSequentialGroup()
-                        .addGroup(viewRecipePnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(ingredientsScrollPnl, javax.swing.GroupLayout.PREFERRED_SIZE, 573, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(ingredientsLbl, javax.swing.GroupLayout.PREFERRED_SIZE, 127, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(GroupLayout.Alignment.LEADING, viewRecipePnlLayout.createSequentialGroup()
+                        .addGroup(viewRecipePnlLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
+                            .addComponent(ingredientsScrollPnl, GroupLayout.PREFERRED_SIZE, 573, GroupLayout.PREFERRED_SIZE)
+                            .addComponent(ingredientsLbl, GroupLayout.PREFERRED_SIZE, 127, GroupLayout.PREFERRED_SIZE)
                             .addGroup(viewRecipePnlLayout.createSequentialGroup()
-                                .addComponent(addShopListBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 265, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(29, 29, 29)
-                                .addComponent(cancelBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 265, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                .addComponent(addShopListBtn, GroupLayout.PREFERRED_SIZE, 265, GroupLayout.PREFERRED_SIZE)
+                                .addGap(18, 18, 18)
+                                .addComponent(cancelBtn, GroupLayout.PREFERRED_SIZE, 265, GroupLayout.PREFERRED_SIZE)))
                         .addGap(0, 0, Short.MAX_VALUE))
                     .addGroup(viewRecipePnlLayout.createSequentialGroup()
-                        .addGroup(viewRecipePnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGroup(viewRecipePnlLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
                             .addComponent(recipeDetailsLbl)
-                            .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 103, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 103, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel2, GroupLayout.PREFERRED_SIZE, 103, GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(jLabel1, GroupLayout.PREFERRED_SIZE, 103, GroupLayout.PREFERRED_SIZE)
                         .addGap(182, 182, 182))
-                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, viewRecipePnlLayout.createSequentialGroup()
-                        .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 103, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(GroupLayout.Alignment.LEADING, viewRecipePnlLayout.createSequentialGroup()
+                        .addComponent(jLabel4, GroupLayout.PREFERRED_SIZE, 103, GroupLayout.PREFERRED_SIZE)
                         .addGap(237, 237, 237)
-                        .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 103, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jLabel3, GroupLayout.PREFERRED_SIZE, 103, GroupLayout.PREFERRED_SIZE)
                         .addContainerGap())))
         );
         viewRecipePnlLayout.setVerticalGroup(
-            viewRecipePnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            viewRecipePnlLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
             .addGroup(viewRecipePnlLayout.createSequentialGroup()
                 .addGap(18, 18, 18)
-                .addGroup(viewRecipePnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(recipeNameLbl, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(recipeTypeLbl, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGroup(viewRecipePnlLayout.createParallelGroup(GroupLayout.Alignment.BASELINE)
+                    .addComponent(recipeNameLbl, GroupLayout.PREFERRED_SIZE, 58, GroupLayout.PREFERRED_SIZE)
+                    .addComponent(recipeTypeLbl, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addGap(18, 18, 18)
                 .addComponent(recipeDetailsLbl)
                 .addGap(18, 18, 18)
-                .addGroup(viewRecipePnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addGroup(viewRecipePnlLayout.createParallelGroup(GroupLayout.Alignment.BASELINE)
                     .addComponent(caloriesLbl)
                     .addComponent(proteinLbl))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(viewRecipePnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(viewRecipePnlLayout.createParallelGroup(GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel2, GroupLayout.PREFERRED_SIZE, 36, GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel1, GroupLayout.PREFERRED_SIZE, 36, GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
-                .addGroup(viewRecipePnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addGroup(viewRecipePnlLayout.createParallelGroup(GroupLayout.Alignment.BASELINE)
                     .addComponent(carbsLbl)
                     .addComponent(fatLbl))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(viewRecipePnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(viewRecipePnlLayout.createParallelGroup(GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel3, GroupLayout.PREFERRED_SIZE, 36, GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel4, GroupLayout.PREFERRED_SIZE, 36, GroupLayout.PREFERRED_SIZE))
                 .addGap(21, 21, 21)
-                .addComponent(lineSeparator, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(ingredientsLbl, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(lineSeparator, GroupLayout.PREFERRED_SIZE, 23, GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(ingredientsLbl, GroupLayout.PREFERRED_SIZE, 28, GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
-                .addComponent(ingredientsScrollPnl, javax.swing.GroupLayout.PREFERRED_SIZE, 218, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(ingredientsScrollPnl, GroupLayout.PREFERRED_SIZE, 174, GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
-                .addGroup(viewRecipePnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(addShopListBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(cancelBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(23, 23, 23))
+                .addGroup(viewRecipePnlLayout.createParallelGroup(GroupLayout.Alignment.BASELINE)
+                    .addComponent(addShopListBtn, GroupLayout.PREFERRED_SIZE, 41, GroupLayout.PREFERRED_SIZE)
+                    .addComponent(cancelBtn, GroupLayout.PREFERRED_SIZE, 41, GroupLayout.PREFERRED_SIZE))
+                .addGap(67, 67, 67))
         );
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        GroupLayout layout = new GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(viewRecipePnl, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+            .addComponent(viewRecipePnl, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(viewRecipePnl, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+            .addComponent(viewRecipePnl, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void addShopListBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addShopListBtnActionPerformed
-        // TODO add your handling code here:
+    private void addShopListBtnActionPerformed(ActionEvent evt) {//GEN-FIRST:event_addShopListBtnActionPerformed
+        Object[] options = {"Add All Ingredients", "Add Missing Ingredients"};
+
+        // Add the recipe to the shopping list
+        int choice = JOptionPane.showOptionDialog(this,
+                "Do you want to add all ingredients or just the ones missing in the pantry?",
+                "Add to Shopping List",
+                JOptionPane.DEFAULT_OPTION,
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                options,
+                options[0]
+        );
+
+        //Create a ShoppingListGenerator object to generate the shopping list based on the user's choice
+        ShoppingListGenerator generator = null;
+
+        //Run time polymorphism to generate the shopping list based on the user's choice
+        if (choice == 0) {
+            // Add all ingredients to the shopping list
+            generator = new GenerateAll();
+        } else if (choice == 1) {
+            // Add only the missing ingredients to the shopping list
+            generator = new GenerateMissing();
+        }
+
+        // Generate the shopping list
+        if (generator != null) {
+            generator.generateShoppingList(recipe.getIngredients()); // Generate the shopping list based on the user's choice
+        }
+
     }//GEN-LAST:event_addShopListBtnActionPerformed
+
+    private void cancelBtnActionPerformed(ActionEvent evt) {//GEN-FIRST:event_cancelBtnActionPerformed
+        //close the dialog
+        this.dispose();
+    }//GEN-LAST:event_cancelBtnActionPerformed
 
     /**
      * @param args the command line arguments
@@ -245,25 +355,25 @@ public class viewRecipeDialog extends javax.swing.JDialog {
          * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
          */
         try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+            for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
                 if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    UIManager.setLookAndFeel(info.getClassName());
                     break;
                 }
             }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (ReflectiveOperationException | UnsupportedLookAndFeelException ex) {
+            logger.log(Level.SEVERE, null, ex);
         }
         //</editor-fold>
 
         /* Create and display the dialog */
-        java.awt.EventQueue.invokeLater(new Runnable() {
+        EventQueue.invokeLater(new Runnable() {
             @Override
             public void run() {
-                viewRecipeDialog dialog = new viewRecipeDialog(new javax.swing.JFrame(), true);
-                dialog.addWindowListener(new java.awt.event.WindowAdapter() {
+                viewRecipeDialog dialog = new viewRecipeDialog(new JFrame(), true, null);
+                dialog.addWindowListener(new WindowAdapter() {
                     @Override
-                    public void windowClosing(java.awt.event.WindowEvent e) {
+                    public void windowClosing(WindowEvent e) {
                         System.exit(0);
                     }
                 });
@@ -273,23 +383,23 @@ public class viewRecipeDialog extends javax.swing.JDialog {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton addShopListBtn;
-    private javax.swing.JLabel caloriesLbl;
-    private javax.swing.JButton cancelBtn;
-    private javax.swing.JLabel carbsLbl;
-    private javax.swing.JLabel fatLbl;
-    private javax.swing.JLabel ingredientsLbl;
-    private javax.swing.JPanel ingredientsPnl;
-    private javax.swing.JScrollPane ingredientsScrollPnl;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
-    private javax.swing.JSeparator lineSeparator;
-    private javax.swing.JLabel proteinLbl;
-    private javax.swing.JLabel recipeDetailsLbl;
-    private javax.swing.JLabel recipeNameLbl;
-    private javax.swing.JLabel recipeTypeLbl;
-    private javax.swing.JPanel viewRecipePnl;
+    private JButton addShopListBtn;
+    private JLabel caloriesLbl;
+    private JButton cancelBtn;
+    private JLabel carbsLbl;
+    private JLabel fatLbl;
+    private JLabel ingredientsLbl;
+    private JPanel ingredientsPnl;
+    private JScrollPane ingredientsScrollPnl;
+    private JLabel jLabel1;
+    private JLabel jLabel2;
+    private JLabel jLabel3;
+    private JLabel jLabel4;
+    private JSeparator lineSeparator;
+    private JLabel proteinLbl;
+    private JLabel recipeDetailsLbl;
+    private JLabel recipeNameLbl;
+    private JLabel recipeTypeLbl;
+    private JPanel viewRecipePnl;
     // End of variables declaration//GEN-END:variables
 }

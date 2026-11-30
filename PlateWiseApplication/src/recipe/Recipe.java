@@ -40,9 +40,8 @@ public class Recipe implements Serializable {
         this.calories = calories;
         this.mealType = mealType;
         this.timeInMinutes = timeInMinutes;
-        this.ingredients = ingredients;
+        this.ingredients = new ArrayList<>(ingredients);
         nextId++; //increment the nextId for the next recipe
-        countRecipes++; //increment the count of recipes
     }
 
     //recipe that already exists and will be edited, this doesn't generate a new id rather sets the old recipe id
@@ -55,7 +54,7 @@ public class Recipe implements Serializable {
         this.protein = protein;
         this.fat = fat;
         this.carbs = carbs;
-        this.ingredients = ingredients;
+        this.ingredients = new ArrayList<>(ingredients);
     }
 
     //GETTERS AND SETTERS
@@ -104,10 +103,6 @@ public class Recipe implements Serializable {
         ingredients.remove(ingredient);
     }
 
-    //there is no need to get the id from the old ingredient object as the new object was created using the same id on the ingredient constructor
-    public void editIngredient(Ingredient updatedIngredient){
-        ingredients.set(updatedIngredient.getId(), updatedIngredient); //replace the old ingredient with the updated ingredient
-    }
 
     //OTHER METHODS
     public int countRecipes(){ //returns the number of recipes
