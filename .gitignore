@@ -14,5 +14,8 @@
 /PlateWiseApplication/build/
 /PlateWiseApplication/dist/
 
+# Xml files
+*.xml
+
 # Local files
 /link.txt
