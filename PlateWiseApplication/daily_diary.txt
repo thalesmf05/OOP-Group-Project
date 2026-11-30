@@ -1,0 +1,2 @@
+HOME|Chicken and rice|Lunch|1 portion|450.0|35.0|50.0|12.0|Chicken, rice, broccoli
+TAKEAWAY|Burger and chips|Dinner|1 meal|680.0|30.0|60.0|25.0|Five Guys
