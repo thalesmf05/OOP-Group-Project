@@ -116,7 +116,7 @@
                   <Component id="deleteBtn" alignment="3" min="-2" pref="37" max="-2" attributes="0"/>
                   <Component id="viewBtn" alignment="3" min="-2" pref="37" max="-2" attributes="0"/>
               </Group>
-              <EmptySpace pref="38" max="32767" attributes="0"/>
+              <EmptySpace pref="96" max="32767" attributes="0"/>
           </Group>
       </Group>
     </DimensionLayout>
@@ -205,7 +205,6 @@
           <Font name="SansSerif" size="12" style="1"/>
         </Property>
         <Property name="text" type="java.lang.String" value="View "/>
-        <Property name="enabled" type="boolean" value="false"/>
       </Properties>
       <Events>
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="viewBtnActionPerformed"/>

@@ -96,7 +96,6 @@ public class RecipeCard extends javax.swing.JPanel {
 
         viewBtn.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
         viewBtn.setText("View ");
-        viewBtn.setEnabled(false);
         viewBtn.addActionListener(this::viewBtnActionPerformed);
 
         caloriesValueLbl.setForeground(new java.awt.Color(255, 255, 255));
@@ -183,7 +182,7 @@ public class RecipeCard extends javax.swing.JPanel {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(deleteBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(viewBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(38, Short.MAX_VALUE))
+                .addContainerGap(96, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
 
@@ -237,7 +236,7 @@ public class RecipeCard extends javax.swing.JPanel {
     }//GEN-LAST:event_deleteBtnActionPerformed
 
     private void viewBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_viewBtnActionPerformed
-        //TODO create the view page
+        
         
     }//GEN-LAST:event_viewBtnActionPerformed
 
