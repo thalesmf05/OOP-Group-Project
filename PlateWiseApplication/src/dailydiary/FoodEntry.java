@@ -3,6 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package dailydiary;
+import java.time.LocalDate;
 
 /**
  * Abstract superclass representing a 
@@ -19,10 +20,18 @@ public abstract class FoodEntry {
      private double protein;
      private double carbs;
      private double fat;
+     private LocalDate entryDate;
      
     //constructor
     public FoodEntry(String foodName, String mealType, String quantity, 
-                    double calories, double protein, double carbs, double fat) {
+                    double calories, double protein, double carbs, double fat, LocalDate entryDate) {
+        
+        //Validate date
+        if(entryDate == null){
+            throw new IllegalArgumentException(
+                    "Entry date cnanot be null."
+            );
+        }
         
         //Validate inputs
         validateText(foodName,"Food Name");
@@ -42,6 +51,7 @@ public abstract class FoodEntry {
         this.protein = protein;
         this.carbs = carbs;
         this.fat = fat;
+        this.entryDate = entryDate;
     }
     
     //text validation
@@ -125,6 +135,10 @@ public abstract class FoodEntry {
 
     public double getFat() {
         return fat;
+    }
+    
+    public LocalDate getEntryDate() {
+        return entryDate;
     }
     
     // Abstract method
