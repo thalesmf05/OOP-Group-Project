@@ -3,6 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package dailydiary;
+import java.time.LocalDate;
 
 /**
  * takeaway food entry
@@ -12,10 +13,21 @@ public class TakeawayEntry extends FoodEntry {
     // additional attribute
     private String restaurantName;
     
+    // constructor
     public TakeawayEntry(String foodName, String mealType, String quantity, 
-            double calories, double protein, double carbs, double fat, String restaurantName){
+            double calories, double protein, double carbs, double fat, 
+            String restaurantName){
         
-        super(foodName, mealType, quantity, calories, protein, carbs, fat);
+        this(foodName, mealType, quantity, calories, protein, carbs, fat, restaurantName, LocalDate.now());
+    }
+    
+    // data-aware constructor
+    public TakeawayEntry(String foodName, String mealType, String quantity, 
+            double calories, double protein, double carbs, double fat, 
+            String restaurantName, LocalDate entryDate){
+        
+        // inherited attributes
+        super(foodName, mealType, quantity, calories, protein, carbs, fat, entryDate);
         
         validateText(restaurantName, "Restaurant name");
         this.restaurantName = restaurantName.trim();
