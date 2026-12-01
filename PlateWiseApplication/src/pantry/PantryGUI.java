@@ -4,17 +4,465 @@
  */
 package pantry;
 
+import javax.swing.JOptionPane;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+
 /**
- *
  * @author Merlin
  */
 public class PantryGUI extends javax.swing.JPanel {
 
-    /**
-     * Creates new form PantryGUI
-     */
+    // creates a Pantry object
+    private Pantry pantryInventory;
+
     public PantryGUI() {
-        initComponents();//initialises the gui components
+        initComponents();
+
+        // loads the pantry inventory from the file
+        pantryInventory = PantryFileIO.loadPantry("pantry.dat");
+        //calls methods
+        setupButtonListeners();
+        updateExpiryDateField();
+        loadEditItemDropdown();
+        updateEditExpiryDateField();
+        refreshInventoryTable();
+        updatePantryStatistics();
+    }
+    // sets up listeners for the buttons
+    private void setupButtonListeners() {
+        // creates a listener for text field changes
+        DocumentListener listener = new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                checkRequiredFields();
+                checkSearchField();
+                checkEditFields();
+            }
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                checkRequiredFields();
+                checkSearchField();
+                checkEditFields();
+            }
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                checkRequiredFields();
+                checkSearchField();
+                checkEditFields();
+            }
+        };
+        // add item form
+        foodNameTf.getDocument().addDocumentListener(listener);
+        quantityTf.getDocument().addDocumentListener(listener);
+        expiryDateTf.getDocument().addDocumentListener(listener);
+        storageAdviceTf.getDocument().addDocumentListener(listener);
+        categoryTf.getDocument().addDocumentListener(listener);
+        // search field
+        searchTf.getDocument().addDocumentListener(listener);
+        // edit item form
+        foodNameTf1.getDocument().addDocumentListener(listener);
+        quantityTf1.getDocument().addDocumentListener(listener);
+        expiryDateTf1.getDocument().addDocumentListener(listener);
+        storageAdviceTf1.getDocument().addDocumentListener(listener);
+        categoryTf1.getDocument().addDocumentListener(listener);
+        
+        // add item dropdowns
+        itemTypeCb.addActionListener(e -> {
+            updateExpiryDateField();
+            checkRequiredFields();
+        });
+        unitCb.addActionListener(e -> checkRequiredFields());
+
+        // edit item dropdowns
+        itemTypeCb1.addActionListener(e -> {
+            updateEditExpiryDateField();
+            checkEditFields();
+        });
+        unitCb1.addActionListener(e -> checkEditFields());
+
+        // updates the edit form when an item is selected
+        selectItemCb.addActionListener(e -> {
+            populateEditForm();
+            //enabled the delete button if item is selected
+            deleteItemBtn.setEnabled(selectItemCb.getSelectedIndex() > 0);
+        });
+        // checks form fields when the gui opens
+        checkRequiredFields();
+        checkSearchField();
+        checkEditFields();
+    }
+
+    // loads pantry items into the edit item dropdown
+    private void loadEditItemDropdown() {
+
+        // clears the existing dropdown items
+        selectItemCb.removeAllItems();
+
+        // adds the default selection
+        selectItemCb.addItem("Select an item...");
+
+        // loops through the pantry inventory
+        for (PantryItem item : pantryInventory.getItems()) {
+            // adds each pantry item's name to the dropdown
+            selectItemCb.addItem(item.getFoodName());
+        }
+    }
+
+    // populates the edit form with the selected pantry item
+    // populates the edit form with the selected pantry item
+    private void populateEditForm() {
+
+        // gets the selected item index
+        int selectedIndex = selectItemCb.getSelectedIndex();
+
+        // clears the form when no item is selected
+        if (selectedIndex <= 0) {
+
+            foodNameTf1.setText("");
+            quantityTf1.setText("");
+            expiryDateTf1.setText("");
+            storageAdviceTf1.setText("");
+            categoryTf1.setText("");
+
+            // resets the dropdown selections
+            itemTypeCb1.setSelectedIndex(0);
+            unitCb1.setSelectedIndex(0);
+
+            // disables the update button and unused fields
+            checkEditFields();
+            updateEditExpiryDateField();
+
+            return;
+        }
+
+        // gets the selected pantry item from the inventory
+        PantryItem item = pantryInventory.getItems().get(selectedIndex - 1);
+
+        // populates the common fields
+        foodNameTf1.setText(item.getFoodName());
+        quantityTf1.setText(String.valueOf(item.getQuantity()));
+        expiryDateTf1.setText(item.getExpiryDate());
+
+        // selects the item's unit
+        unitCb1.setSelectedItem(item.getUnit());
+
+        // checks whether the item is perishable
+        if (item instanceof PerishableItem) {
+
+            PerishableItem perishableItem = (PerishableItem) item;
+
+            itemTypeCb1.setSelectedItem("1. Perishable");
+            storageAdviceTf1.setText(perishableItem.getStorageAdvice());
+            categoryTf1.setText("");
+
+        } else if (item instanceof NonPerishableItem) {
+
+            NonPerishableItem nonPerishableItem = (NonPerishableItem) item;
+
+            itemTypeCb1.setSelectedItem("2. Non-Perishable");
+            categoryTf1.setText(nonPerishableItem.getCategory());
+            storageAdviceTf1.setText("");
+        }
+
+        // updates the fields and checks whether the item can be updated
+        updateEditExpiryDateField();
+        checkEditFields();
+    }
+
+    // enables or disables fields based on the selected item type
+    private void updateExpiryDateField() {
+
+        // checks whether an item type has been selected
+        Object selectedItem = itemTypeCb.getSelectedItem();
+
+        if (selectedItem == null) {
+            return;
+        }
+
+        // gets the selected item type
+        String itemType = selectedItem.toString();
+
+        // checks whether the item is perishable
+        if (itemType.equals("1. Perishable")) {
+
+            expiryDateTf.setEnabled(true);
+            storageAdviceTf.setEnabled(true);
+            storageAdviceLbl.setEnabled(true);
+
+            // disables the category field
+            categoryTf.setEnabled(false);
+            categoryLbl.setEnabled(false);
+
+            // clears the category field
+            categoryTf.setText("");
+
+        } else if (itemType.equals("2. Non-Perishable")) {
+
+            // disables the expiry date and storage advice fields
+            expiryDateTf.setText("");
+            expiryDateTf.setEnabled(false);
+            storageAdviceTf.setText("");
+            storageAdviceTf.setEnabled(false);
+            storageAdviceLbl.setEnabled(false);
+
+            // enables the category field
+            categoryTf.setEnabled(true);
+            categoryLbl.setEnabled(true);
+
+        } else {
+
+            // disables the fields until an item type is selected
+            expiryDateTf.setEnabled(false);
+            storageAdviceTf.setEnabled(false);
+            storageAdviceLbl.setEnabled(false);
+            categoryTf.setEnabled(false);
+            categoryLbl.setEnabled(false);
+        }
+    }
+
+    // enables or disables the edit expiry date field based on item type
+    private void updateEditExpiryDateField() {
+        // checks whether an item type has been selected
+        Object selectedItem = itemTypeCb1.getSelectedItem();
+
+        if (selectedItem == null) {
+            return;
+        }
+        // gets the selected item type
+        String itemType = selectedItem.toString();
+
+        // checks whether the selected item is perishable
+        if (itemType.equals("1. Perishable")) {
+            expiryDateTf1.setEnabled(true);
+            storageAdviceTf1.setEnabled(true);
+            storageAdviceLbl1.setEnabled(true);
+            categoryTf1.setEnabled(false);
+            categoryLbl1.setEnabled(false);
+        } else if (itemType.equals("2. Non-Perishable")) {
+            // clears and disables fields that are not needed
+            expiryDateTf1.setText("");
+            expiryDateTf1.setEnabled(false);
+            storageAdviceTf1.setText("");
+            storageAdviceTf1.setEnabled(false);
+            storageAdviceLbl1.setEnabled(false);
+            // enables the category field
+            categoryTf1.setEnabled(true);
+            categoryLbl1.setEnabled(true);
+        } else {
+            // disables the fields until an item type is selected
+            expiryDateTf1.setEnabled(false);
+            storageAdviceTf1.setEnabled(false);
+            storageAdviceLbl1.setEnabled(false);
+            categoryTf1.setEnabled(false);
+            categoryLbl1.setEnabled(false);
+        }
+    }
+
+    // Checks whether the required Add Item fields are completed
+    private void checkRequiredFields() {
+        // gets the values from the Add Item form
+        String foodName = foodNameTf.getText().trim();
+        String quantityText = quantityTf.getText().trim();
+        String expiryDate = expiryDateTf.getText().trim();
+        String itemType = itemTypeCb.getSelectedItem().toString();
+        String unit = unitCb.getSelectedItem().toString();
+
+        // checks the basic required fields
+        boolean validFields = !foodName.isEmpty()
+                && !foodName.equals("e.g. Chicken, rice, milk")
+                && !itemType.equals("Select Item Type...")
+                && !unit.equals("Select Unit...");
+
+        // checks whether the quantity is a valid positive number
+        try {
+            double quantity = Double.parseDouble(quantityText);
+
+            if (quantity <= 0) {
+                validFields = false;
+            }
+        } catch (NumberFormatException e) {
+            validFields = false;
+        }
+
+        // checks the additional fields for perishable items
+        if (itemType.equals("1. Perishable")) {
+
+            if (expiryDate.isEmpty() || expiryDate.equals("DD-MM-YYYY")
+                    || storageAdviceTf.getText().trim().isEmpty()
+                    || storageAdviceTf.getText().trim().equals("e.g Keep refridgerated")) {
+                validFields = false;
+            }
+
+            // checks whether the expiry date is valid
+            try {
+                java.time.LocalDate.parse(
+                        expiryDate,
+                        java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy")
+                );
+            } catch (java.time.format.DateTimeParseException e) {
+                validFields = false;
+            }
+
+            // checks the category for non-perishable items
+        } else if (itemType.equals("2. Non-Perishable")) {
+
+            if (categoryTf.getText().trim().isEmpty()
+                    || categoryTf.getText().trim().equals("e.g. Canned goods, grains")) {
+                validFields = false;
+            }
+        }
+
+        // enables or disables the Save Item button
+        saveItemBtn.setEnabled(validFields);
+    }
+
+    // checks whether the search field contains text
+    // checks whether the search field contains text
+    private void checkSearchField() {
+
+        // gets the search text
+        String searchText = searchTf.getText().trim();
+
+        // checks whether the search field is empty
+        boolean validSearch = !searchText.isEmpty()
+                && !searchText.equals("Search pantry items...");
+
+        // enables or disables the search button
+        searchBtn.setEnabled(validSearch);
+
+        // restores the full inventory when the search field is cleared
+        if (!validSearch) {
+            refreshInventoryTable();
+        }
+    }
+
+    // checks whether the Edit Item fields are completed
+    // checks whether the Edit Item fields are completed
+    // checks whether the Edit Item fields are completed
+    private void checkEditFields() {
+
+        // gets the values entered into the Edit Item form
+        String foodName = foodNameTf1.getText().trim();
+        String quantityText = quantityTf1.getText().trim();
+        String expiryDate = expiryDateTf1.getText().trim();
+
+        // gets the selected item type and unit
+        String itemType = itemTypeCb1.getSelectedItem().toString();
+        String unit = unitCb1.getSelectedItem().toString();
+
+        // checks whether an item is selected and the basic fields are completed
+        boolean validFields = selectItemCb.getSelectedIndex() > 0
+                && !foodName.isEmpty()
+                && !foodName.equals("e.g. Chicken, rice, milk")
+                && !itemType.equals("Select Item Type...")
+                && !unit.equals("Select Unit...");
+
+        // checks whether the quantity is a valid positive number
+        try {
+            double quantity = Double.parseDouble(quantityText);
+
+            // rejects quantities that are zero or negative
+            if (quantity <= 0) {
+                validFields = false;
+            }
+
+        } catch (NumberFormatException e) {
+            // rejects quantities that are not valid numbers
+            validFields = false;
+        }
+
+        // checks the expiry date and storage advice for perishable items
+        if (itemType.equals("1. Perishable")) {
+
+            // checks whether the required fields have been completed
+            if (expiryDate.isEmpty() || expiryDate.equals("DD-MM-YYYY")
+                    || storageAdviceTf1.getText().trim().isEmpty()
+                    || storageAdviceTf1.getText().trim().equals("e.g Keep refridgerated")) {
+                validFields = false;
+            }
+
+            // checks whether the expiry date follows the correct format
+            try {
+                java.time.LocalDate.parse(
+                        expiryDate,
+                        java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy")
+                );
+
+            } catch (java.time.format.DateTimeParseException e) {
+                // rejects dates that do not follow the required format
+                validFields = false;
+            }
+
+        } // checks the category for non-perishable items
+        else if (itemType.equals("2. Non-Perishable")) {
+
+            // checks whether the category has been entered
+            if (categoryTf1.getText().trim().isEmpty()
+                    || categoryTf1.getText().trim().equals("e.g. Canned goods, grains")) {
+                validFields = false;
+            }
+        }
+
+        // enables the Update Item button when all required fields are valid
+        updateItemBtn.setEnabled(validFields);
+    }
+
+    // refreshes the pantry inventory table
+    private void refreshInventoryTable() {
+
+        //gets the table model
+        javax.swing.table.DefaultTableModel model
+                = (javax.swing.table.DefaultTableModel) inventoryTbl.getModel();
+
+        //clears the existing table rows
+        model.setRowCount(0);
+
+        //loops through all pantry items
+        for (PantryItem item : pantryInventory.getItems()) {
+            //determines the item type
+            String itemType;
+
+            if (item instanceof PerishableItem) {
+                itemType = "Perishable";
+            } else {
+                itemType = "Non-Perishable";
+            }
+
+            //adds the item details to the table
+            model.addRow(new Object[]{
+                item.getFoodName(),
+                item.getQuantity(),
+                item.getUnit(),
+                item.getExpiryDate(),
+                itemType
+            });
+        }
+
+    }
+
+    // updates the pantry statistics
+    private void updatePantryStatistics() {
+
+        //gets the total number of pantry items
+        int totalItems = pantryInventory.getItems().size();
+
+        //creates var to store the count of perishable items
+        int perishableItems = 0;
+
+        for (PantryItem item : pantryInventory.getItems()) {
+            if (item instanceof PerishableItem) {
+                perishableItems++;
+            }
+        }
+        //gets the number of items expiring soon
+        int expiringItems = pantryInventory.getExpiringItems(2).size();
+
+        //updates the stat labels
+        totalItemsValueLbl.setText(String.valueOf(totalItems));
+        perishableValueLbl.setText(String.valueOf(perishableItems));
+        expiringValueLbl.setText(String.valueOf(expiringItems));
+
     }
 
     /**
@@ -43,8 +491,6 @@ public class PantryGUI extends javax.swing.JPanel {
         searchBtn = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         inventoryTbl = new javax.swing.JTable();
-        removeItemBtn = new javax.swing.JButton();
-        updateQuantityBtn = new javax.swing.JButton();
         expiringItemsBtn = new javax.swing.JButton();
         addItemPnl = new javax.swing.JPanel();
         foodNameRowPnl = new javax.swing.JPanel();
@@ -53,9 +499,6 @@ public class PantryGUI extends javax.swing.JPanel {
         storageAdviceRowPnl = new javax.swing.JPanel();
         storageAdviceLbl = new javax.swing.JLabel();
         storageAdviceTf = new javax.swing.JTextField();
-        itemTypeRowPnl = new javax.swing.JPanel();
-        itemTypeLbl = new javax.swing.JLabel();
-        itemTypeCb = new javax.swing.JComboBox<>();
         categoryRowPnl = new javax.swing.JPanel();
         categoryTf = new javax.swing.JTextField();
         categoryLbl = new javax.swing.JLabel();
@@ -68,8 +511,12 @@ public class PantryGUI extends javax.swing.JPanel {
         expiryDateRowPnl = new javax.swing.JPanel();
         expiryDateLbl = new javax.swing.JLabel();
         expiryDateTf = new javax.swing.JTextField();
+        formatLbl = new javax.swing.JLabel();
         saveItemBtn = new javax.swing.JButton();
         clearBtn = new javax.swing.JButton();
+        itemTypeRowPnl = new javax.swing.JPanel();
+        itemTypeLbl = new javax.swing.JLabel();
+        itemTypeCb = new javax.swing.JComboBox<>();
         editItemPnl = new javax.swing.JPanel();
         selectItemRowPnl = new javax.swing.JPanel();
         selectItemLbl = new javax.swing.JLabel();
@@ -84,11 +531,9 @@ public class PantryGUI extends javax.swing.JPanel {
         storageAdviceRowPnl1 = new javax.swing.JPanel();
         storageAdviceLbl1 = new javax.swing.JLabel();
         storageAdviceTf1 = new javax.swing.JTextField();
-        itemTypeRowPnl1 = new javax.swing.JPanel();
-        itemTypeLbl1 = new javax.swing.JLabel();
-        itemTypeCb1 = new javax.swing.JComboBox<>();
         expiryDateRowPnl1 = new javax.swing.JPanel();
         expiryDateLbl1 = new javax.swing.JLabel();
+        formatLbl1 = new javax.swing.JLabel();
         expiryDateTf1 = new javax.swing.JTextField();
         unitRowPnl1 = new javax.swing.JPanel();
         unitLbl1 = new javax.swing.JLabel();
@@ -99,6 +544,9 @@ public class PantryGUI extends javax.swing.JPanel {
         foodNameRowPnl1 = new javax.swing.JPanel();
         foodNameLbl1 = new javax.swing.JLabel();
         foodNameTf1 = new javax.swing.JTextField();
+        itemTypeRowPnl1 = new javax.swing.JPanel();
+        itemTypeLbl1 = new javax.swing.JLabel();
+        itemTypeCb1 = new javax.swing.JComboBox<>();
 
         setBackground(new java.awt.Color(23, 40, 59));
         setPreferredSize(new java.awt.Dimension(1000, 750));
@@ -136,7 +584,7 @@ public class PantryGUI extends javax.swing.JPanel {
                 .addGroup(totalItemsPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(totalItemsTitleLbl)
                     .addComponent(totalItemsValueLbl))
-                .addContainerGap(70, Short.MAX_VALUE))
+                .addContainerGap(83, Short.MAX_VALUE))
         );
         totalItemsPnlLayout.setVerticalGroup(
             totalItemsPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -145,7 +593,7 @@ public class PantryGUI extends javax.swing.JPanel {
                 .addComponent(totalItemsValueLbl)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(totalItemsTitleLbl)
-                .addContainerGap(22, Short.MAX_VALUE))
+                .addContainerGap(20, Short.MAX_VALUE))
         );
 
         perishablePnl.setBackground(new java.awt.Color(18, 50, 74));
@@ -168,7 +616,7 @@ public class PantryGUI extends javax.swing.JPanel {
                 .addGroup(perishablePnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(perishableTitleLbl)
                     .addComponent(perishableValueLbl))
-                .addContainerGap(9, Short.MAX_VALUE))
+                .addContainerGap(22, Short.MAX_VALUE))
         );
         perishablePnlLayout.setVerticalGroup(
             perishablePnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -177,7 +625,7 @@ public class PantryGUI extends javax.swing.JPanel {
                 .addComponent(perishableValueLbl)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(perishableTitleLbl)
-                .addContainerGap(20, Short.MAX_VALUE))
+                .addContainerGap(18, Short.MAX_VALUE))
         );
 
         expiringPnl.setBackground(new java.awt.Color(41, 36, 64));
@@ -200,7 +648,7 @@ public class PantryGUI extends javax.swing.JPanel {
                 .addGroup(expiringPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(expiringTitleLbl)
                     .addComponent(expiringValueLbl))
-                .addContainerGap(39, Short.MAX_VALUE))
+                .addContainerGap(48, Short.MAX_VALUE))
         );
         expiringPnlLayout.setVerticalGroup(
             expiringPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -209,7 +657,7 @@ public class PantryGUI extends javax.swing.JPanel {
                 .addComponent(expiringValueLbl)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(expiringTitleLbl)
-                .addContainerGap(19, Short.MAX_VALUE))
+                .addContainerGap(17, Short.MAX_VALUE))
         );
 
         pantryTabbedPn.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
@@ -222,9 +670,9 @@ public class PantryGUI extends javax.swing.JPanel {
 
         searchBtn.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
         searchBtn.setText("Search");
+        searchBtn.setEnabled(false);
         searchBtn.addActionListener(this::searchBtnActionPerformed);
 
-        inventoryTbl.setBackground(new java.awt.Color(23, 40, 59));
         inventoryTbl.setFont(new java.awt.Font("SansSerif", 0, 12)); // NOI18N
         inventoryTbl.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -275,14 +723,9 @@ public class PantryGUI extends javax.swing.JPanel {
         jScrollPane1.setViewportView(inventoryTbl);
         inventoryTbl.getColumnModel().getSelectionModel().setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
 
-        removeItemBtn.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
-        removeItemBtn.setText("Remove Item");
-
-        updateQuantityBtn.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
-        updateQuantityBtn.setText("Update Quantity");
-
         expiringItemsBtn.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
         expiringItemsBtn.setText("Show Expiring Items");
+        expiringItemsBtn.addActionListener(this::expiringItemsBtnActionPerformed);
 
         javax.swing.GroupLayout inventoryPnlLayout = new javax.swing.GroupLayout(inventoryPnl);
         inventoryPnl.setLayout(inventoryPnlLayout);
@@ -290,22 +733,14 @@ public class PantryGUI extends javax.swing.JPanel {
             inventoryPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(inventoryPnlLayout.createSequentialGroup()
                 .addGap(24, 24, 24)
-                .addGroup(inventoryPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                .addGroup(inventoryPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 561, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(expiringItemsBtn)
                     .addGroup(inventoryPnlLayout.createSequentialGroup()
-                        .addGroup(inventoryPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                            .addGroup(inventoryPnlLayout.createSequentialGroup()
-                                .addComponent(searchTf, javax.swing.GroupLayout.PREFERRED_SIZE, 180, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(searchBtn))
-                            .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addContainerGap(246, Short.MAX_VALUE))
-                    .addGroup(inventoryPnlLayout.createSequentialGroup()
-                        .addComponent(removeItemBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(updateQuantityBtn)
-                        .addGap(28, 28, 28)
-                        .addComponent(expiringItemsBtn)
-                        .addGap(246, 246, 246))))
+                        .addComponent(searchTf, javax.swing.GroupLayout.PREFERRED_SIZE, 180, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(searchBtn)))
+                .addContainerGap(147, Short.MAX_VALUE))
         );
         inventoryPnlLayout.setVerticalGroup(
             inventoryPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -315,13 +750,10 @@ public class PantryGUI extends javax.swing.JPanel {
                     .addComponent(searchBtn)
                     .addComponent(searchTf, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 278, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 48, Short.MAX_VALUE)
-                .addGroup(inventoryPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(expiringItemsBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(updateQuantityBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(removeItemBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(35, 35, 35))
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 306, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(expiringItemsBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(37, 37, 37))
         );
 
         pantryTabbedPn.addTab("Inventory", inventoryPnl);
@@ -387,38 +819,6 @@ public class PantryGUI extends javax.swing.JPanel {
                 .addGroup(storageAdviceRowPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(storageAdviceTf, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(storageAdviceLbl, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(0, 10, Short.MAX_VALUE))
-        );
-
-        itemTypeRowPnl.setPreferredSize(new java.awt.Dimension(700, 45));
-
-        itemTypeLbl.setFont(new java.awt.Font("SansSerif", 0, 12)); // NOI18N
-        itemTypeLbl.setText("Item Type:");
-        itemTypeLbl.setMaximumSize(new java.awt.Dimension(130, 30));
-        itemTypeLbl.setMinimumSize(new java.awt.Dimension(130, 30));
-        itemTypeLbl.setPreferredSize(new java.awt.Dimension(130, 30));
-
-        itemTypeCb.setFont(new java.awt.Font("Segoe UI", 2, 12)); // NOI18N
-        itemTypeCb.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Select Item Type...", "1. Perishable", "2. Non-Perishable" }));
-        itemTypeCb.setPreferredSize(new java.awt.Dimension(350, 35));
-
-        javax.swing.GroupLayout itemTypeRowPnlLayout = new javax.swing.GroupLayout(itemTypeRowPnl);
-        itemTypeRowPnl.setLayout(itemTypeRowPnlLayout);
-        itemTypeRowPnlLayout.setHorizontalGroup(
-            itemTypeRowPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(itemTypeRowPnlLayout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(itemTypeLbl, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(itemTypeCb, javax.swing.GroupLayout.PREFERRED_SIZE, 230, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(348, Short.MAX_VALUE))
-        );
-        itemTypeRowPnlLayout.setVerticalGroup(
-            itemTypeRowPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(itemTypeRowPnlLayout.createSequentialGroup()
-                .addGroup(itemTypeRowPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(itemTypeCb, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(itemTypeLbl, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(0, 10, Short.MAX_VALUE))
         );
 
@@ -529,8 +929,10 @@ public class PantryGUI extends javax.swing.JPanel {
         expiryDateLbl.setPreferredSize(new java.awt.Dimension(130, 30));
 
         expiryDateTf.setFont(new java.awt.Font("Segoe UI", 2, 12)); // NOI18N
-        expiryDateTf.setText("DD/MM/YYYY");
+        expiryDateTf.setText("DD-MM-YYYY");
         expiryDateTf.setPreferredSize(new java.awt.Dimension(350, 35));
+
+        formatLbl.setText("Format: DD-MM-YYYY");
 
         javax.swing.GroupLayout expiryDateRowPnlLayout = new javax.swing.GroupLayout(expiryDateRowPnl);
         expiryDateRowPnl.setLayout(expiryDateRowPnlLayout);
@@ -541,6 +943,8 @@ public class PantryGUI extends javax.swing.JPanel {
                 .addComponent(expiryDateLbl, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(expiryDateTf, javax.swing.GroupLayout.PREFERRED_SIZE, 230, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(53, 53, 53)
+                .addComponent(formatLbl)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         expiryDateRowPnlLayout.setVerticalGroup(
@@ -548,15 +952,49 @@ public class PantryGUI extends javax.swing.JPanel {
             .addGroup(expiryDateRowPnlLayout.createSequentialGroup()
                 .addGroup(expiryDateRowPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(expiryDateTf, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(expiryDateLbl, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(expiryDateLbl, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(formatLbl))
                 .addGap(0, 10, Short.MAX_VALUE))
         );
 
         saveItemBtn.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
         saveItemBtn.setText("Save");
+        saveItemBtn.setEnabled(false);
+        saveItemBtn.addActionListener(this::saveItemBtnActionPerformed);
 
         clearBtn.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
         clearBtn.setText("Clear");
+        clearBtn.addActionListener(this::clearBtnActionPerformed);
+
+        itemTypeRowPnl.setPreferredSize(new java.awt.Dimension(700, 45));
+
+        itemTypeLbl.setFont(new java.awt.Font("SansSerif", 0, 12)); // NOI18N
+        itemTypeLbl.setText("Item Type:");
+        itemTypeLbl.setMaximumSize(new java.awt.Dimension(130, 30));
+        itemTypeLbl.setMinimumSize(new java.awt.Dimension(130, 30));
+        itemTypeLbl.setPreferredSize(new java.awt.Dimension(130, 30));
+
+        itemTypeCb.setFont(new java.awt.Font("Segoe UI", 2, 12)); // NOI18N
+        itemTypeCb.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Select Item Type...", "1. Perishable", "2. Non-Perishable" }));
+        itemTypeCb.setPreferredSize(new java.awt.Dimension(350, 35));
+
+        javax.swing.GroupLayout itemTypeRowPnlLayout = new javax.swing.GroupLayout(itemTypeRowPnl);
+        itemTypeRowPnl.setLayout(itemTypeRowPnlLayout);
+        itemTypeRowPnlLayout.setHorizontalGroup(
+            itemTypeRowPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(itemTypeRowPnlLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(itemTypeLbl, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(itemTypeCb, javax.swing.GroupLayout.PREFERRED_SIZE, 230, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(348, Short.MAX_VALUE))
+        );
+        itemTypeRowPnlLayout.setVerticalGroup(
+            itemTypeRowPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(itemTypeRowPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addComponent(itemTypeCb, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(itemTypeLbl, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+        );
 
         javax.swing.GroupLayout addItemPnlLayout = new javax.swing.GroupLayout(addItemPnl);
         addItemPnl.setLayout(addItemPnlLayout);
@@ -566,7 +1004,6 @@ public class PantryGUI extends javax.swing.JPanel {
                 .addContainerGap()
                 .addGroup(addItemPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(storageAdviceRowPnl, javax.swing.GroupLayout.DEFAULT_SIZE, 720, Short.MAX_VALUE)
-                    .addComponent(itemTypeRowPnl, javax.swing.GroupLayout.DEFAULT_SIZE, 720, Short.MAX_VALUE)
                     .addComponent(expiryDateRowPnl, javax.swing.GroupLayout.DEFAULT_SIZE, 720, Short.MAX_VALUE)
                     .addComponent(unitRowPnl, javax.swing.GroupLayout.DEFAULT_SIZE, 720, Short.MAX_VALUE)
                     .addComponent(quantityRowPnl, javax.swing.GroupLayout.DEFAULT_SIZE, 720, Short.MAX_VALUE)
@@ -578,7 +1015,8 @@ public class PantryGUI extends javax.swing.JPanel {
                                 .addComponent(saveItemBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addGap(18, 18, 18)
                                 .addComponent(clearBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                        .addGap(0, 0, Short.MAX_VALUE)))
+                        .addGap(0, 2, Short.MAX_VALUE))
+                    .addComponent(itemTypeRowPnl, javax.swing.GroupLayout.DEFAULT_SIZE, 720, Short.MAX_VALUE))
                 .addContainerGap())
         );
         addItemPnlLayout.setVerticalGroup(
@@ -591,10 +1029,10 @@ public class PantryGUI extends javax.swing.JPanel {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(unitRowPnl, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(itemTypeRowPnl, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(expiryDateRowPnl, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(itemTypeRowPnl, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(10, 10, 10)
                 .addComponent(storageAdviceRowPnl, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(categoryRowPnl, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -641,12 +1079,17 @@ public class PantryGUI extends javax.swing.JPanel {
 
         updateItemBtn.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
         updateItemBtn.setText("Update Item");
+        updateItemBtn.setEnabled(false);
+        updateItemBtn.addActionListener(this::updateItemBtnActionPerformed);
 
         clearEditBtn.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
         clearEditBtn.setText("Clear");
+        clearEditBtn.addActionListener(this::clearEditBtnActionPerformed);
 
         deleteItemBtn.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
         deleteItemBtn.setText("Delete Item");
+        deleteItemBtn.setEnabled(false);
+        deleteItemBtn.addActionListener(this::deleteItemBtnActionPerformed);
 
         javax.swing.GroupLayout editButtonsPnlLayout = new javax.swing.GroupLayout(editButtonsPnl);
         editButtonsPnl.setLayout(editButtonsPnlLayout);
@@ -735,39 +1178,7 @@ public class PantryGUI extends javax.swing.JPanel {
                 .addGroup(storageAdviceRowPnl1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(storageAdviceTf1, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(storageAdviceLbl1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(0, 11, Short.MAX_VALUE))
-        );
-
-        itemTypeRowPnl1.setPreferredSize(new java.awt.Dimension(700, 35));
-
-        itemTypeLbl1.setFont(new java.awt.Font("SansSerif", 0, 12)); // NOI18N
-        itemTypeLbl1.setText("Item Type:");
-        itemTypeLbl1.setMaximumSize(new java.awt.Dimension(130, 30));
-        itemTypeLbl1.setMinimumSize(new java.awt.Dimension(130, 30));
-        itemTypeLbl1.setPreferredSize(new java.awt.Dimension(130, 30));
-
-        itemTypeCb1.setFont(new java.awt.Font("Segoe UI", 2, 12)); // NOI18N
-        itemTypeCb1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Select Item Type...", "1. Perishable", "2. Non-Perishable" }));
-        itemTypeCb1.setPreferredSize(new java.awt.Dimension(300, 35));
-
-        javax.swing.GroupLayout itemTypeRowPnl1Layout = new javax.swing.GroupLayout(itemTypeRowPnl1);
-        itemTypeRowPnl1.setLayout(itemTypeRowPnl1Layout);
-        itemTypeRowPnl1Layout.setHorizontalGroup(
-            itemTypeRowPnl1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(itemTypeRowPnl1Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(itemTypeLbl1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(itemTypeCb1, javax.swing.GroupLayout.PREFERRED_SIZE, 350, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(222, Short.MAX_VALUE))
-        );
-        itemTypeRowPnl1Layout.setVerticalGroup(
-            itemTypeRowPnl1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(itemTypeRowPnl1Layout.createSequentialGroup()
-                .addGroup(itemTypeRowPnl1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(itemTypeCb1, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(itemTypeLbl1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(0, 17, Short.MAX_VALUE))
+                .addGap(0, 12, Short.MAX_VALUE))
         );
 
         expiryDateRowPnl1.setPreferredSize(new java.awt.Dimension(700, 35));
@@ -778,8 +1189,10 @@ public class PantryGUI extends javax.swing.JPanel {
         expiryDateLbl1.setMinimumSize(new java.awt.Dimension(130, 30));
         expiryDateLbl1.setPreferredSize(new java.awt.Dimension(130, 30));
 
+        formatLbl1.setText("Format: DD-MM-YYYY");
+
         expiryDateTf1.setFont(new java.awt.Font("Segoe UI", 2, 12)); // NOI18N
-        expiryDateTf1.setText("DD/MM/YYYY");
+        expiryDateTf1.setText("DD-MM-YYYY");
         expiryDateTf1.setPreferredSize(new java.awt.Dimension(300, 35));
 
         javax.swing.GroupLayout expiryDateRowPnl1Layout = new javax.swing.GroupLayout(expiryDateRowPnl1);
@@ -791,15 +1204,18 @@ public class PantryGUI extends javax.swing.JPanel {
                 .addComponent(expiryDateLbl1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(expiryDateTf1, javax.swing.GroupLayout.PREFERRED_SIZE, 350, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(222, Short.MAX_VALUE))
+                .addGap(49, 49, 49)
+                .addComponent(formatLbl1)
+                .addContainerGap(54, Short.MAX_VALUE))
         );
         expiryDateRowPnl1Layout.setVerticalGroup(
             expiryDateRowPnl1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(expiryDateRowPnl1Layout.createSequentialGroup()
                 .addGroup(expiryDateRowPnl1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(expiryDateTf1, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(expiryDateLbl1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(0, 11, Short.MAX_VALUE))
+                    .addComponent(expiryDateLbl1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(formatLbl1)
+                    .addComponent(expiryDateTf1, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(0, 12, Short.MAX_VALUE))
         );
 
         unitRowPnl1.setPreferredSize(new java.awt.Dimension(700, 35));
@@ -822,7 +1238,7 @@ public class PantryGUI extends javax.swing.JPanel {
             unitRowPnl1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(unitRowPnl1Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(unitLbl1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(unitLbl1, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(unitCb1, javax.swing.GroupLayout.PREFERRED_SIZE, 350, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(222, Short.MAX_VALUE))
@@ -855,7 +1271,7 @@ public class PantryGUI extends javax.swing.JPanel {
             quantityRowPnl1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(quantityRowPnl1Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(quantityLbl1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(quantityLbl1, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(quantityTf1, javax.swing.GroupLayout.PREFERRED_SIZE, 350, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(222, Short.MAX_VALUE))
@@ -898,7 +1314,40 @@ public class PantryGUI extends javax.swing.JPanel {
                 .addGroup(foodNameRowPnl1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(foodNameTf1, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(foodNameLbl1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(0, 10, Short.MAX_VALUE))
+                .addGap(0, 11, Short.MAX_VALUE))
+        );
+
+        itemTypeRowPnl1.setPreferredSize(new java.awt.Dimension(700, 35));
+
+        itemTypeLbl1.setFont(new java.awt.Font("SansSerif", 0, 12)); // NOI18N
+        itemTypeLbl1.setText("Item Type:");
+        itemTypeLbl1.setMaximumSize(new java.awt.Dimension(130, 30));
+        itemTypeLbl1.setMinimumSize(new java.awt.Dimension(130, 30));
+        itemTypeLbl1.setPreferredSize(new java.awt.Dimension(130, 30));
+
+        itemTypeCb1.setFont(new java.awt.Font("Segoe UI", 2, 12)); // NOI18N
+        itemTypeCb1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Select Item Type...", "1. Perishable", "2. Non-Perishable" }));
+        itemTypeCb1.setPreferredSize(new java.awt.Dimension(300, 35));
+
+        javax.swing.GroupLayout itemTypeRowPnl1Layout = new javax.swing.GroupLayout(itemTypeRowPnl1);
+        itemTypeRowPnl1.setLayout(itemTypeRowPnl1Layout);
+        itemTypeRowPnl1Layout.setHorizontalGroup(
+            itemTypeRowPnl1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(itemTypeRowPnl1Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(itemTypeLbl1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(itemTypeCb1, javax.swing.GroupLayout.PREFERRED_SIZE, 350, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(222, Short.MAX_VALUE))
+        );
+        itemTypeRowPnl1Layout.setVerticalGroup(
+            itemTypeRowPnl1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(itemTypeRowPnl1Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(itemTypeRowPnl1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(itemTypeCb1, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(itemTypeLbl1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(11, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout editItemPnlLayout = new javax.swing.GroupLayout(editItemPnl);
@@ -917,17 +1366,18 @@ public class PantryGUI extends javax.swing.JPanel {
                             .addComponent(quantityRowPnl1, javax.swing.GroupLayout.PREFERRED_SIZE, 714, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(unitRowPnl1, javax.swing.GroupLayout.PREFERRED_SIZE, 714, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(expiryDateRowPnl1, javax.swing.GroupLayout.PREFERRED_SIZE, 714, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(itemTypeRowPnl1, javax.swing.GroupLayout.PREFERRED_SIZE, 714, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(storageAdviceRowPnl1, javax.swing.GroupLayout.PREFERRED_SIZE, 714, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(categoryRowPnl1, javax.swing.GroupLayout.PREFERRED_SIZE, 714, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(12, 12, 12))))
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
             .addGroup(editItemPnlLayout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(editButtonsPnl, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGroup(editItemPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(editButtonsPnl, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(itemTypeRowPnl1, javax.swing.GroupLayout.PREFERRED_SIZE, 714, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(0, 0, Short.MAX_VALUE))
         );
 
-        editItemPnlLayout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {categoryRowPnl1, expiryDateRowPnl1, foodNameRowPnl1, itemTypeRowPnl1, quantityRowPnl1, storageAdviceRowPnl1, unitRowPnl1});
+        editItemPnlLayout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {categoryRowPnl1, expiryDateRowPnl1, foodNameRowPnl1, quantityRowPnl1, storageAdviceRowPnl1, unitRowPnl1});
 
         editItemPnlLayout.setVerticalGroup(
             editItemPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -941,14 +1391,14 @@ public class PantryGUI extends javax.swing.JPanel {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(unitRowPnl1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(itemTypeRowPnl1, javax.swing.GroupLayout.PREFERRED_SIZE, 47, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(expiryDateRowPnl1, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(itemTypeRowPnl1, javax.swing.GroupLayout.PREFERRED_SIZE, 47, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(storageAdviceRowPnl1, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(categoryRowPnl1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(categoryRowPnl1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(editButtonsPnl, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
         );
@@ -995,37 +1445,349 @@ public class PantryGUI extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void searchTfActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_searchTfActionPerformed
-        // TODO add your handling code here:
+
     }//GEN-LAST:event_searchTfActionPerformed
 
     private void searchBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_searchBtnActionPerformed
-        // TODO add your handling code here:
+
+        // gets the search text
+        String searchText = searchTf.getText().trim().toLowerCase();
+
+        // gets the table model
+        javax.swing.table.DefaultTableModel model
+                = (javax.swing.table.DefaultTableModel) inventoryTbl.getModel();
+
+        // clears the existing table rows
+        model.setRowCount(0);
+
+        // stores whether a matching item was found
+        boolean itemFound = false;
+
+        // searches through the pantry inventory
+        for (PantryItem item : pantryInventory.getItems()) {
+
+            // checks whether the food name contains the search text
+            if (item.getFoodName().toLowerCase().contains(searchText)) {
+
+                // determines the item type
+                String itemType;
+
+                if (item instanceof PerishableItem) {
+                    itemType = "Perishable";
+                } else {
+                    itemType = "Non-Perishable";
+                }
+
+                // adds the matching item to the table
+                model.addRow(new Object[]{
+                    item.getFoodName(),
+                    item.getQuantity(),
+                    item.getUnit(),
+                    item.getExpiryDate(),
+                    itemType
+                });
+
+                itemFound = true;
+            }
+        }
+
+        // informs the user if no matching items were found
+        if (!itemFound) {
+            JOptionPane.showMessageDialog(this,
+                    "No matching pantry items were found.");
+        }
+
+
     }//GEN-LAST:event_searchBtnActionPerformed
 
     private void categoryTfActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_categoryTfActionPerformed
-        // TODO add your handling code here:
+
     }//GEN-LAST:event_categoryTfActionPerformed
 
     private void quantityTfActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_quantityTfActionPerformed
-        // TODO add your handling code here:
+
     }//GEN-LAST:event_quantityTfActionPerformed
 
     private void unitCbActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_unitCbActionPerformed
-        // TODO add your handling code here:
+
     }//GEN-LAST:event_unitCbActionPerformed
 
     private void categoryTf1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_categoryTf1ActionPerformed
-        // TODO add your handling code here:
+
     }//GEN-LAST:event_categoryTf1ActionPerformed
 
     private void unitCb1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_unitCb1ActionPerformed
-        // TODO add your handling code here:
+
     }//GEN-LAST:event_unitCb1ActionPerformed
 
     private void quantityTf1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_quantityTf1ActionPerformed
-        // TODO add your handling code here:
+
     }//GEN-LAST:event_quantityTf1ActionPerformed
 
+    private void saveItemBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_saveItemBtnActionPerformed
+        // retrieves the values entered into the Add Item form
+        String foodName = foodNameTf.getText().trim();
+        String unit = unitCb.getSelectedItem().toString();
+        String expiryDate = expiryDateTf.getText().trim();
+        String itemType = itemTypeCb.getSelectedItem().toString();
+        String storageAdvice = storageAdviceTf.getText().trim();
+        String category = categoryTf.getText().trim();
+
+        // checks that the required fields are not empty
+        if (foodName.isEmpty() || quantityTf.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please complete all required fields.");
+            return;
+        }
+
+        // converts the quantity from a String into a double
+        double quantity;
+
+        try {
+            quantity = Double.parseDouble(quantityTf.getText().trim());
+
+            if (quantity <= 0) {
+                JOptionPane.showMessageDialog(this, "Quantity must be greater than zero.");
+                return;
+            }
+
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Please enter a valid quantity.");
+            return;
+        }
+
+        // creates a PantryItem object based on the selected item type
+        PantryItem newItem = null;
+
+        // checks if the selected item is perishable
+        if (itemType.equals("1. Perishable")) {
+
+            if (expiryDate.isEmpty() || storageAdvice.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Please enter the expiry date and storage advice.");
+                return;
+            }
+
+            try {
+                java.time.LocalDate.parse(
+                        expiryDate,
+                        java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy")
+                );
+            } catch (java.time.format.DateTimeParseException e) {
+                JOptionPane.showMessageDialog(this, "Please enter the expiry date in DD-MM-YYYY format.");
+                return;
+            }
+
+            PerishableItem perishableItem = new PerishableItem(foodName, unit, expiryDate, quantity);
+            perishableItem.setStorageAdvice(storageAdvice);
+            newItem = perishableItem;
+        } // checks if the selected item is non-perishable
+        else if (itemType.equals("2. Non-Perishable")) {
+
+            if (category.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Please enter an item category.");
+                return;
+            }
+
+            NonPerishableItem nonPerishableItem = new NonPerishableItem(foodName, unit, expiryDate, quantity);
+            nonPerishableItem.setCategory(category);
+            newItem = nonPerishableItem;
+
+        } else {
+            JOptionPane.showMessageDialog(this, "Please select an item type.");
+            return;
+        }
+
+        // adds the new pantry item to the inventory
+        pantryInventory.addItem(newItem);
+        // saves the updated pantry inventory
+        PantryFileIO.savePantry(pantryInventory, "pantry.dat");
+        //updates edit section dropdown list
+        loadEditItemDropdown();
+
+        // refreshes the inventory table and statistics
+        refreshInventoryTable();
+        updatePantryStatistics();
+
+        // confirms that the item was added
+        JOptionPane.showMessageDialog(this, "The item you entered has been added to the pantry successfully.");
+    }//GEN-LAST:event_saveItemBtnActionPerformed
+
+    private void clearBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_clearBtnActionPerformed
+        // clears the text fields
+        foodNameTf.setText("");
+        quantityTf.setText("");
+        expiryDateTf.setText("");
+        storageAdviceTf.setText("");
+        categoryTf.setText("");
+
+        // resets the dropdown menus
+        unitCb.setSelectedIndex(0);
+        itemTypeCb.setSelectedIndex(0);
+
+        // disables the save button
+        saveItemBtn.setEnabled(false);
+    }//GEN-LAST:event_clearBtnActionPerformed
+
+    private void updateItemBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_updateItemBtnActionPerformed
+        // gets the selected item index
+        int selectedIndex = selectItemCb.getSelectedIndex() - 1;
+
+// checks that an item is selected
+        if (selectedIndex < 0) {
+            JOptionPane.showMessageDialog(this, "Please select an item to update.");
+            return;
+        }
+
+// retrieves the values from the edit form
+        String foodName = foodNameTf1.getText().trim();
+        String unit = unitCb1.getSelectedItem().toString();
+        String expiryDate = expiryDateTf1.getText().trim();
+        String itemType = itemTypeCb1.getSelectedItem().toString();
+        String storageAdvice = storageAdviceTf1.getText().trim();
+        String category = categoryTf1.getText().trim();
+
+// validates the quantity
+        double quantity;
+
+        try {
+            quantity = Double.parseDouble(quantityTf1.getText().trim());
+
+            if (quantity <= 0) {
+                JOptionPane.showMessageDialog(this, "Quantity must be greater than zero.");
+                return;
+            }
+
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Please enter a valid quantity.");
+            return;
+        }
+
+        // creates the updated item
+        PantryItem updatedItem;
+
+        if (itemType.equals("1. Perishable")) {
+
+            if (expiryDate.isEmpty() || storageAdvice.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Please enter the expiry date and storage advice.");
+                return;
+            }
+
+            try {
+                java.time.LocalDate.parse(
+                        expiryDate,
+                        java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy")
+                );
+            } catch (java.time.format.DateTimeParseException e) {
+                JOptionPane.showMessageDialog(this, "Please enter the expiry date in DD-MM-YYYY format.");
+                return;
+            }
+
+            PerishableItem perishableItem = new PerishableItem(foodName, unit, expiryDate, quantity);
+            perishableItem.setStorageAdvice(storageAdvice);
+            updatedItem = perishableItem;
+
+        } else if (itemType.equals("2. Non-Perishable")) {
+
+            if (category.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Please enter an item category.");
+                return;
+            }
+
+            NonPerishableItem nonPerishableItem = new NonPerishableItem(foodName, unit, expiryDate, quantity);
+            nonPerishableItem.setCategory(category);
+            updatedItem = nonPerishableItem;
+
+        } else {
+            JOptionPane.showMessageDialog(this, "Please select an item type.");
+            return;
+        }
+
+        // replaces the existing item
+        pantryInventory.getItems().set(selectedIndex, updatedItem);
+
+        // saves the updated pantry inventory
+        PantryFileIO.savePantry(pantryInventory, "pantry.dat");
+
+        // refreshes the inventory and edit dropdown
+        refreshInventoryTable();
+        loadEditItemDropdown();
+        updatePantryStatistics();
+
+        // confirms the update
+        JOptionPane.showMessageDialog(this, "Pantry item updated successfully.");
+    }//GEN-LAST:event_updateItemBtnActionPerformed
+
+    private void clearEditBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_clearEditBtnActionPerformed
+
+        // resets the selected pantry item
+        selectItemCb.setSelectedIndex(0);
+
+        // clears the edit form fields
+        foodNameTf1.setText("");
+        quantityTf1.setText("");
+        expiryDateTf1.setText("");
+        storageAdviceTf1.setText("");
+        categoryTf1.setText("");
+
+        // resets the dropdown selections
+        itemTypeCb1.setSelectedIndex(0);
+        unitCb1.setSelectedIndex(0);
+
+        // disables the update button
+        checkEditFields();
+    }//GEN-LAST:event_clearEditBtnActionPerformed
+
+    private void deleteItemBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_deleteItemBtnActionPerformed
+
+        // gets the selected item index
+        int selectedIndex = selectItemCb.getSelectedIndex() - 1;
+
+        // checks whether an item has been selected
+        if (selectedIndex < 0) {
+            JOptionPane.showMessageDialog(this, "Please select an item to delete.");
+            return;
+        }
+
+        // gets the selected pantry item
+        PantryItem selectedItem = pantryInventory.getItems().get(selectedIndex);
+
+        // removes the selected item from the pantry
+        pantryInventory.removeItem(selectedItem);
+
+        // saves the updated pantry inventory
+        PantryFileIO.savePantry(pantryInventory, "pantry.dat");
+
+        // refreshes the inventory and edit dropdown
+        refreshInventoryTable();
+        loadEditItemDropdown();
+        updatePantryStatistics();
+
+        // confirms the deletion
+        JOptionPane.showMessageDialog(this, "Pantry item deleted successfully.");
+
+    }//GEN-LAST:event_deleteItemBtnActionPerformed
+
+    private void expiringItemsBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_expiringItemsBtnActionPerformed
+
+        // gets pantry items expiring within the next 2 days
+        java.util.ArrayList<PantryItem> expiringItems = pantryInventory.getExpiringItems(2);
+
+        // checks whether any items are expiring soon
+        if (expiringItems.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "There are no items expiring within the next 2 days.");
+            return;
+        }
+
+        // creates a message containing the expiring items
+        String message = "Items expiring soon:\n\n";
+
+        for (PantryItem item : expiringItems) {
+            message += item.getFoodName()
+                    + " - Expires: " + item.getExpiryDate() + "\n";
+        }
+        // displays the expiring items
+        JOptionPane.showMessageDialog(this, message);
+
+    }//GEN-LAST:event_expiringItemsBtnActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel addItemPnl;
@@ -1056,6 +1818,8 @@ public class PantryGUI extends javax.swing.JPanel {
     private javax.swing.JPanel foodNameRowPnl1;
     private javax.swing.JTextField foodNameTf;
     private javax.swing.JTextField foodNameTf1;
+    private javax.swing.JLabel formatLbl;
+    private javax.swing.JLabel formatLbl1;
     private javax.swing.JPanel inventoryPnl;
     private javax.swing.JTable inventoryTbl;
     private javax.swing.JComboBox<String> itemTypeCb;
@@ -1077,7 +1841,6 @@ public class PantryGUI extends javax.swing.JPanel {
     private javax.swing.JPanel quantityRowPnl1;
     private javax.swing.JTextField quantityTf;
     private javax.swing.JTextField quantityTf1;
-    private javax.swing.JButton removeItemBtn;
     private javax.swing.JButton saveItemBtn;
     private javax.swing.JButton searchBtn;
     private javax.swing.JTextField searchTf;
@@ -1100,6 +1863,5 @@ public class PantryGUI extends javax.swing.JPanel {
     private javax.swing.JPanel unitRowPnl;
     private javax.swing.JPanel unitRowPnl1;
     private javax.swing.JButton updateItemBtn;
-    private javax.swing.JButton updateQuantityBtn;
     // End of variables declaration//GEN-END:variables
 }

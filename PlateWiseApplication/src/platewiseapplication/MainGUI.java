@@ -4,12 +4,21 @@
  */
 package platewiseapplication;
 
+// Imports classes used to retrieve and format the current date
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+
+import recipe.RecipeManager;
+import dailydiary.DailyDiaryManager;
+import pantry.Pantry;
+import pantry.PantryFileIO;
+
 /**
  *
  * @author Matheus, Merlin, Thales
  */
 public class MainGUI extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainGUI.class.getName());
 
     /**
@@ -17,6 +26,41 @@ public class MainGUI extends javax.swing.JFrame {
      */
     public MainGUI() {
         initComponents(); //intialises gui components
+        //gets the date from the system
+        LocalDate today = LocalDate.now();
+        //sets the format used to display the date
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy");
+        //adds current date to the date label
+        dateLbl.setText(today.format(formatter));
+
+        RecipeManager recipeManager = new RecipeManager();
+        recipeManager.loadFromFile();
+
+        recipesCountLbl.setText(
+                String.valueOf(recipeManager.getRecipes().size())
+        );
+
+        // Load daily diary entries
+        DailyDiaryManager diaryManager = new DailyDiaryManager();
+        diaryManager.loadFromFile();
+
+        // Update meals logged count
+        mealsLoggedCountLbl.setText(
+                String.valueOf(diaryManager.getEntryCount())
+        );
+
+        // Load pantry items
+        Pantry pantry = PantryFileIO.loadPantry("pantry.dat");
+
+        // Update pantry items count
+        pantryCountLbl.setText(
+                String.valueOf(pantry.getItems().size())
+        );
+
+        // Update expiring soon count
+        expiringSoonCountLbl.setText(
+                String.valueOf(pantry.getExpiringItems(2).size())
+        );
         setSize(1210, 750);//sets the main gui window size
         setLocationRelativeTo(null); //centres the gui window
     }
@@ -36,10 +80,26 @@ public class MainGUI extends javax.swing.JFrame {
         pantryBtn = new javax.swing.JToggleButton();
         applicationNameLbl = new javax.swing.JLabel();
         shoppingListBtn = new javax.swing.JToggleButton();
+        instructionLbl = new javax.swing.JLabel();
         mainContentPanel = new javax.swing.JPanel();
+        subtitleLbl = new javax.swing.JLabel();
+        headerPnl = new javax.swing.JPanel();
         titlelbl = new javax.swing.JLabel();
-        jLabel2 = new javax.swing.JLabel();
-        jLabel3 = new javax.swing.JLabel();
+        jLabel1 = new javax.swing.JLabel();
+        dateLbl = new javax.swing.JLabel();
+        statsPnl = new javax.swing.JPanel();
+        recipesStatPnl = new javax.swing.JPanel();
+        recipesCountLbl = new javax.swing.JLabel();
+        recipesTitleLbl = new javax.swing.JLabel();
+        mealsLoggedStatPnl = new javax.swing.JPanel();
+        mealsLoggedCountLbl = new javax.swing.JLabel();
+        mealsLoggedTitleLbl = new javax.swing.JLabel();
+        pantryStatPnl = new javax.swing.JPanel();
+        pantryCountLbl = new javax.swing.JLabel();
+        pantryTitleLbl = new javax.swing.JLabel();
+        expiringSoonStatPnl = new javax.swing.JPanel();
+        expiringSoonCountLbl = new javax.swing.JLabel();
+        expiringSoonTitleLbl = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("PlateWise");
@@ -69,27 +129,40 @@ public class MainGUI extends javax.swing.JFrame {
         shoppingListBtn.setEnabled(false);
         shoppingListBtn.addActionListener(this::shoppingListBtnActionPerformed);
 
+        instructionLbl.setBackground(new java.awt.Color(255, 255, 255));
+        instructionLbl.setFont(new java.awt.Font("SansSerif", 0, 16)); // NOI18N
+        instructionLbl.setForeground(new java.awt.Color(255, 255, 255));
+        instructionLbl.setText("<html><center>Select an option from the<br>navigation menu to get started</center></html>");
+        instructionLbl.setToolTipText("");
+
         javax.swing.GroupLayout sideBarPnlLayout = new javax.swing.GroupLayout(sideBarPnl);
         sideBarPnl.setLayout(sideBarPnlLayout);
         sideBarPnlLayout.setHorizontalGroup(
             sideBarPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(sideBarPnlLayout.createSequentialGroup()
                 .addGap(21, 21, 21)
-                .addGroup(sideBarPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(applicationNameLbl)
-                    .addGroup(sideBarPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                        .addComponent(mealPlannerBtn, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(pantryBtn, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(dailyDiaryBtn, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(shoppingListBtn, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-                .addContainerGap(33, Short.MAX_VALUE))
+                .addGroup(sideBarPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(mealPlannerBtn, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(pantryBtn, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(dailyDiaryBtn, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(shoppingListBtn, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, sideBarPnlLayout.createSequentialGroup()
+                        .addComponent(applicationNameLbl)
+                        .addGap(15, 15, 15)))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, sideBarPnlLayout.createSequentialGroup()
+                .addContainerGap(13, Short.MAX_VALUE)
+                .addComponent(instructionLbl, javax.swing.GroupLayout.PREFERRED_SIZE, 171, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(26, Short.MAX_VALUE))
         );
         sideBarPnlLayout.setVerticalGroup(
             sideBarPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(sideBarPnlLayout.createSequentialGroup()
                 .addGap(16, 16, 16)
                 .addComponent(applicationNameLbl)
-                .addGap(176, 176, 176)
+                .addGap(34, 34, 34)
+                .addComponent(instructionLbl, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(32, 32, 32)
                 .addComponent(dailyDiaryBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(30, 30, 30)
                 .addComponent(pantryBtn)
@@ -97,58 +170,244 @@ public class MainGUI extends javax.swing.JFrame {
                 .addComponent(mealPlannerBtn)
                 .addGap(30, 30, 30)
                 .addComponent(shoppingListBtn)
-                .addContainerGap(326, Short.MAX_VALUE))
+                .addContainerGap(315, Short.MAX_VALUE))
         );
 
         mainContentPanel.setBackground(new java.awt.Color(23, 40, 59));
         mainContentPanel.setPreferredSize(new java.awt.Dimension(1000, 750));
 
-        titlelbl.setFont(new java.awt.Font("SansSerif", 1, 48)); // NOI18N
-        titlelbl.setForeground(new java.awt.Color(255, 255, 255));
+        subtitleLbl.setFont(new java.awt.Font("SansSerif", 0, 18)); // NOI18N
+        subtitleLbl.setForeground(new java.awt.Color(181, 198, 216));
+        subtitleLbl.setText("Your journey to healthier eating starts here");
+        subtitleLbl.setToolTipText("");
+
+        titlelbl.setFont(new java.awt.Font("SansSerif", 1, 36)); // NOI18N
         titlelbl.setText("Welcome to PlateWise");
 
-        jLabel2.setFont(new java.awt.Font("SansSerif", 0, 18)); // NOI18N
-        jLabel2.setForeground(new java.awt.Color(181, 198, 216));
-        jLabel2.setText("Select an option from the navigation menu on the left to get started");
-        jLabel2.setToolTipText("");
+        jLabel1.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        jLabel1.setText("Here's your overview");
 
-        jLabel3.setFont(new java.awt.Font("SansSerif", 0, 18)); // NOI18N
-        jLabel3.setForeground(new java.awt.Color(181, 198, 216));
-        jLabel3.setText("Your journey to healthier eating starts here");
-        jLabel3.setToolTipText("");
+        dateLbl.setText("Today's date");
+
+        javax.swing.GroupLayout headerPnlLayout = new javax.swing.GroupLayout(headerPnl);
+        headerPnl.setLayout(headerPnlLayout);
+        headerPnlLayout.setHorizontalGroup(
+            headerPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(headerPnlLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(headerPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(headerPnlLayout.createSequentialGroup()
+                        .addComponent(jLabel1)
+                        .addContainerGap(866, Short.MAX_VALUE))
+                    .addGroup(headerPnlLayout.createSequentialGroup()
+                        .addComponent(titlelbl, javax.swing.GroupLayout.PREFERRED_SIZE, 392, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(dateLbl, javax.swing.GroupLayout.PREFERRED_SIZE, 188, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(35, 35, 35))))
+        );
+        headerPnlLayout.setVerticalGroup(
+            headerPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(headerPnlLayout.createSequentialGroup()
+                .addGap(14, 14, 14)
+                .addGroup(headerPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(titlelbl, javax.swing.GroupLayout.PREFERRED_SIZE, 63, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(dateLbl, javax.swing.GroupLayout.PREFERRED_SIZE, 49, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 18, Short.MAX_VALUE)
+                .addComponent(jLabel1)
+                .addContainerGap())
+        );
+
+        statsPnl.setBackground(new java.awt.Color(23, 37, 54));
+
+        recipesStatPnl.setBackground(new java.awt.Color(20, 43, 67));
+        recipesStatPnl.setPreferredSize(new java.awt.Dimension(200, 120));
+
+        recipesCountLbl.setFont(new java.awt.Font("Segoe UI", 1, 28)); // NOI18N
+        recipesCountLbl.setForeground(new java.awt.Color(255, 255, 255));
+        recipesCountLbl.setText("0");
+
+        recipesTitleLbl.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        recipesTitleLbl.setForeground(new java.awt.Color(184, 203, 224));
+        recipesTitleLbl.setText("Saved Recipes");
+
+        javax.swing.GroupLayout recipesStatPnlLayout = new javax.swing.GroupLayout(recipesStatPnl);
+        recipesStatPnl.setLayout(recipesStatPnlLayout);
+        recipesStatPnlLayout.setHorizontalGroup(
+            recipesStatPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(recipesStatPnlLayout.createSequentialGroup()
+                .addGroup(recipesStatPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(recipesStatPnlLayout.createSequentialGroup()
+                        .addGap(84, 84, 84)
+                        .addComponent(recipesCountLbl))
+                    .addGroup(recipesStatPnlLayout.createSequentialGroup()
+                        .addGap(53, 53, 53)
+                        .addComponent(recipesTitleLbl)))
+                .addContainerGap(64, Short.MAX_VALUE))
+        );
+        recipesStatPnlLayout.setVerticalGroup(
+            recipesStatPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(recipesStatPnlLayout.createSequentialGroup()
+                .addContainerGap(19, Short.MAX_VALUE)
+                .addComponent(recipesCountLbl)
+                .addGap(18, 18, 18)
+                .addComponent(recipesTitleLbl)
+                .addGap(27, 27, 27))
+        );
+
+        mealsLoggedStatPnl.setBackground(new java.awt.Color(20, 43, 67));
+        mealsLoggedStatPnl.setPreferredSize(new java.awt.Dimension(200, 120));
+
+        mealsLoggedCountLbl.setFont(new java.awt.Font("Segoe UI", 1, 28)); // NOI18N
+        mealsLoggedCountLbl.setForeground(new java.awt.Color(255, 255, 255));
+        mealsLoggedCountLbl.setText("0");
+
+        mealsLoggedTitleLbl.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        mealsLoggedTitleLbl.setForeground(new java.awt.Color(184, 203, 224));
+        mealsLoggedTitleLbl.setText("Meals Logged");
+
+        javax.swing.GroupLayout mealsLoggedStatPnlLayout = new javax.swing.GroupLayout(mealsLoggedStatPnl);
+        mealsLoggedStatPnl.setLayout(mealsLoggedStatPnlLayout);
+        mealsLoggedStatPnlLayout.setHorizontalGroup(
+            mealsLoggedStatPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(mealsLoggedStatPnlLayout.createSequentialGroup()
+                .addGroup(mealsLoggedStatPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(mealsLoggedStatPnlLayout.createSequentialGroup()
+                        .addGap(83, 83, 83)
+                        .addComponent(mealsLoggedCountLbl))
+                    .addGroup(mealsLoggedStatPnlLayout.createSequentialGroup()
+                        .addGap(59, 59, 59)
+                        .addComponent(mealsLoggedTitleLbl)))
+                .addContainerGap(59, Short.MAX_VALUE))
+        );
+        mealsLoggedStatPnlLayout.setVerticalGroup(
+            mealsLoggedStatPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(mealsLoggedStatPnlLayout.createSequentialGroup()
+                .addGap(20, 20, 20)
+                .addComponent(mealsLoggedCountLbl)
+                .addGap(18, 18, 18)
+                .addComponent(mealsLoggedTitleLbl)
+                .addContainerGap(26, Short.MAX_VALUE))
+        );
+
+        pantryStatPnl.setBackground(new java.awt.Color(20, 43, 67));
+        pantryStatPnl.setPreferredSize(new java.awt.Dimension(200, 120));
+
+        pantryCountLbl.setFont(new java.awt.Font("Segoe UI", 1, 28)); // NOI18N
+        pantryCountLbl.setForeground(new java.awt.Color(255, 255, 255));
+        pantryCountLbl.setText("0");
+
+        pantryTitleLbl.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        pantryTitleLbl.setForeground(new java.awt.Color(184, 203, 224));
+        pantryTitleLbl.setText("Pantry items");
+
+        javax.swing.GroupLayout pantryStatPnlLayout = new javax.swing.GroupLayout(pantryStatPnl);
+        pantryStatPnl.setLayout(pantryStatPnlLayout);
+        pantryStatPnlLayout.setHorizontalGroup(
+            pantryStatPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pantryStatPnlLayout.createSequentialGroup()
+                .addGroup(pantryStatPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(pantryStatPnlLayout.createSequentialGroup()
+                        .addGap(85, 85, 85)
+                        .addComponent(pantryCountLbl))
+                    .addGroup(pantryStatPnlLayout.createSequentialGroup()
+                        .addGap(55, 55, 55)
+                        .addComponent(pantryTitleLbl)))
+                .addContainerGap(73, Short.MAX_VALUE))
+        );
+        pantryStatPnlLayout.setVerticalGroup(
+            pantryStatPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pantryStatPnlLayout.createSequentialGroup()
+                .addGap(15, 15, 15)
+                .addComponent(pantryCountLbl)
+                .addGap(18, 18, 18)
+                .addComponent(pantryTitleLbl)
+                .addContainerGap(31, Short.MAX_VALUE))
+        );
+
+        expiringSoonStatPnl.setBackground(new java.awt.Color(20, 43, 67));
+        expiringSoonStatPnl.setPreferredSize(new java.awt.Dimension(200, 120));
+
+        expiringSoonCountLbl.setFont(new java.awt.Font("Segoe UI", 1, 28)); // NOI18N
+        expiringSoonCountLbl.setForeground(new java.awt.Color(255, 255, 255));
+        expiringSoonCountLbl.setText("0");
+
+        expiringSoonTitleLbl.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        expiringSoonTitleLbl.setForeground(new java.awt.Color(184, 203, 224));
+        expiringSoonTitleLbl.setText("Expiring soon");
+
+        javax.swing.GroupLayout expiringSoonStatPnlLayout = new javax.swing.GroupLayout(expiringSoonStatPnl);
+        expiringSoonStatPnl.setLayout(expiringSoonStatPnlLayout);
+        expiringSoonStatPnlLayout.setHorizontalGroup(
+            expiringSoonStatPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(expiringSoonStatPnlLayout.createSequentialGroup()
+                .addGroup(expiringSoonStatPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(expiringSoonStatPnlLayout.createSequentialGroup()
+                        .addGap(87, 87, 87)
+                        .addComponent(expiringSoonCountLbl))
+                    .addGroup(expiringSoonStatPnlLayout.createSequentialGroup()
+                        .addGap(58, 58, 58)
+                        .addComponent(expiringSoonTitleLbl)))
+                .addContainerGap(63, Short.MAX_VALUE))
+        );
+        expiringSoonStatPnlLayout.setVerticalGroup(
+            expiringSoonStatPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(expiringSoonStatPnlLayout.createSequentialGroup()
+                .addGap(24, 24, 24)
+                .addComponent(expiringSoonCountLbl)
+                .addGap(18, 18, 18)
+                .addComponent(expiringSoonTitleLbl)
+                .addContainerGap(22, Short.MAX_VALUE))
+        );
+
+        javax.swing.GroupLayout statsPnlLayout = new javax.swing.GroupLayout(statsPnl);
+        statsPnl.setLayout(statsPnlLayout);
+        statsPnlLayout.setHorizontalGroup(
+            statsPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(statsPnlLayout.createSequentialGroup()
+                .addGap(184, 184, 184)
+                .addGroup(statsPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(recipesStatPnl, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(pantryStatPnl, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGroup(statsPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(mealsLoggedStatPnl, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(expiringSoonStatPnl, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(154, 154, 154))
+        );
+        statsPnlLayout.setVerticalGroup(
+            statsPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(statsPnlLayout.createSequentialGroup()
+                .addGap(61, 61, 61)
+                .addGroup(statsPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(mealsLoggedStatPnl, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(recipesStatPnl, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(80, 80, 80)
+                .addGroup(statsPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(pantryStatPnl, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(expiringSoonStatPnl, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(104, Short.MAX_VALUE))
+        );
 
         javax.swing.GroupLayout mainContentPanelLayout = new javax.swing.GroupLayout(mainContentPanel);
         mainContentPanel.setLayout(mainContentPanelLayout);
         mainContentPanelLayout.setHorizontalGroup(
             mainContentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(mainContentPanelLayout.createSequentialGroup()
-                .addContainerGap(204, Short.MAX_VALUE)
-                .addGroup(mainContentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, mainContentPanelLayout.createSequentialGroup()
-                        .addComponent(titlelbl, javax.swing.GroupLayout.PREFERRED_SIZE, 562, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(209, 209, 209))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, mainContentPanelLayout.createSequentialGroup()
-                        .addComponent(jLabel2)
-                        .addGap(201, 201, 201))))
-            .addGroup(mainContentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, mainContentPanelLayout.createSequentialGroup()
-                    .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jLabel3)
-                    .addGap(297, 297, 297)))
+                .addGap(281, 281, 281)
+                .addComponent(subtitleLbl)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addComponent(headerPnl, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(statsPnl, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         mainContentPanelLayout.setVerticalGroup(
             mainContentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(mainContentPanelLayout.createSequentialGroup()
-                .addGap(126, 126, 126)
-                .addComponent(titlelbl, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(48, 48, 48)
-                .addComponent(jLabel2)
-                .addContainerGap(483, Short.MAX_VALUE))
-            .addGroup(mainContentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addGroup(mainContentPanelLayout.createSequentialGroup()
-                    .addGap(213, 213, 213)
-                    .addComponent(jLabel3)
-                    .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                .addComponent(headerPnl, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(57, 57, 57)
+                .addComponent(statsPnl, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 57, Short.MAX_VALUE)
+                .addComponent(subtitleLbl)
+                .addContainerGap())
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -184,8 +443,8 @@ public class MainGUI extends javax.swing.JFrame {
 
         // Add the Pantry GUI to the centre of the panel
         mainContentPanel.add(
-            new pantry.PantryGUI(),
-            java.awt.BorderLayout.CENTER
+                new pantry.PantryGUI(),
+                java.awt.BorderLayout.CENTER
         );
 
         // Refresh the panel layout
@@ -205,8 +464,8 @@ public class MainGUI extends javax.swing.JFrame {
 
         // Add the recipe Planner GUI to the centre of the panel
         mainContentPanel.add(
-            new recipe.GUI.MealPlannerGUI(),
-            java.awt.BorderLayout.CENTER
+                new recipe.GUI.MealPlannerGUI(),
+                java.awt.BorderLayout.CENTER
         );
 
         // Refresh the panel layout
@@ -226,8 +485,8 @@ public class MainGUI extends javax.swing.JFrame {
 
         // Add the Daily Diary GUI to the centre of the panel
         mainContentPanel.add(
-            new dailydiary.DailyDiaryGUI(),
-            java.awt.BorderLayout.CENTER
+                new dailydiary.DailyDiaryGUI(),
+                java.awt.BorderLayout.CENTER
         );
 
         // Refresh the panel layout
@@ -269,13 +528,29 @@ public class MainGUI extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel applicationNameLbl;
     private javax.swing.JToggleButton dailyDiaryBtn;
-    private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel dateLbl;
+    private javax.swing.JLabel expiringSoonCountLbl;
+    private javax.swing.JPanel expiringSoonStatPnl;
+    private javax.swing.JLabel expiringSoonTitleLbl;
+    private javax.swing.JPanel headerPnl;
+    private javax.swing.JLabel instructionLbl;
+    private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel mainContentPanel;
     private javax.swing.JToggleButton mealPlannerBtn;
+    private javax.swing.JLabel mealsLoggedCountLbl;
+    private javax.swing.JPanel mealsLoggedStatPnl;
+    private javax.swing.JLabel mealsLoggedTitleLbl;
     private javax.swing.JToggleButton pantryBtn;
+    private javax.swing.JLabel pantryCountLbl;
+    private javax.swing.JPanel pantryStatPnl;
+    private javax.swing.JLabel pantryTitleLbl;
+    private javax.swing.JLabel recipesCountLbl;
+    private javax.swing.JPanel recipesStatPnl;
+    private javax.swing.JLabel recipesTitleLbl;
     private javax.swing.JToggleButton shoppingListBtn;
     private javax.swing.JPanel sideBarPnl;
+    private javax.swing.JPanel statsPnl;
+    private javax.swing.JLabel subtitleLbl;
     private javax.swing.JLabel titlelbl;
     // End of variables declaration//GEN-END:variables
 }

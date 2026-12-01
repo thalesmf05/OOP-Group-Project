@@ -16,3 +16,6 @@
 
 # Xml files
 *.xml
+
+# Local files
+/link.txt
