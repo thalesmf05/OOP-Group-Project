@@ -3,6 +3,8 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package dailydiary;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 
 /**
  *
@@ -232,6 +234,19 @@ public class AddMealGUI extends javax.swing.JFrame {
             double carbs = Double.parseDouble(carbsTxt.getText().trim());
             double fat = Double.parseDouble(fatTxt.getText().trim());
             
+            // ask the user which date this meals belongs to
+            String dateInput = javax.swing.JOptionPane.showInputDialog(
+                    this,
+                    "Enter meal date (yyyy-MM-dd):",
+                    LocalDate.now().toString()
+            );
+            
+            if(dateInput == null){
+                return;
+            }
+            
+            LocalDate entryDate = LocalDate.parse(dateInput.trim());
+            
             // which type of food entry tpo create
             String[] types = {"Home-cooked", "Takeaway"};
             
@@ -261,7 +276,8 @@ public class AddMealGUI extends javax.swing.JFrame {
                 
                 entry = new HomeCookedEntry(
                         foodName, mealType, quantity,
-                        calories, protein, carbs, fat, ingredients
+                        calories, protein, carbs, fat, 
+                        ingredients, entryDate
                 );
             } else {
                 String restaurant = javax.swing.JOptionPane.showInputDialog(
@@ -272,7 +288,8 @@ public class AddMealGUI extends javax.swing.JFrame {
                 
                 entry = new TakeawayEntry(
                       foodName, mealType, quantity,
-                        calories, protein, carbs, fat, restaurant  
+                        calories, protein, carbs, fat, 
+                        restaurant, entryDate
                 );
             }
             
@@ -297,6 +314,11 @@ public class AddMealGUI extends javax.swing.JFrame {
         } catch(NumberFormatException ex) {
             javax.swing.JOptionPane.showMessageDialog(
                     this, "Please enter valid numbers for nutrition values."
+            );
+            
+        } catch(DateTimeParseException ex){
+            javax.swing.JOptionPane.showMessageDialog(
+                    this, "Please enter a valid date in yyyy-MM-dd format."
             );
             
         } catch(IllegalArgumentException ex) {

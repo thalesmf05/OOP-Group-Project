@@ -15,6 +15,9 @@ import Persistency.FileStorage;
 import java.io.UncheckedIOException;
 import java.time.LocalDate;
 import java.time.DateTimeException;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.Comparator;
 
 /**
  * This file manages the user's daily food entries
@@ -82,6 +85,30 @@ public class DailyDiaryManager implements FileStorage{
     // return the number of entries
     public int getEntryCount(){
         return entries.size();
+    }
+    
+    // groups food entries by date and calculate daily nutrition totals
+    // and return daily summaries in order (newest to oldest)
+    public ArrayList<NutritionSummary> getDailyNutritionSummaries(){
+        
+        //TreeMap keeps the dates sorted (newest first).
+        Map<LocalDate, NutritionSummary> dailySummaries = new TreeMap<>(Comparator.reverseOrder());
+        
+        for(FoodEntry entry:entries){
+            LocalDate date = entry.getEntryDate();
+            
+            NutritionSummary summary = dailySummaries.get(date);
+            
+            // create a summary
+            if(summary == null){
+                summary = new NutritionSummary(date);
+                dailySummaries.put(date, summary);
+            }
+            
+            // add the mea to that day's totals
+            summary.addEntry(entry);
+        }
+        return new ArrayList<>(dailySummaries.values());
     }
     
     public void saveToFile(String fileName) throws IOException{
@@ -156,16 +183,18 @@ public class DailyDiaryManager implements FileStorage{
                 if(data.length == 9){
                     entryDate = LocalDate.now();
                     offset = 0;
-                } else if(data.length == 10){
-                    offset = -1;
                     
+                } else if(data.length == 10){
+                                        
                     try{
                         entryDate = LocalDate.parse(data[1]);
                     } catch(DateTimeException ex){
                         throw new IOException(
                             "Invalid data at line " + lineNumber, ex
-                    );
+                        );
                     }
+                    offset = 1;
+                    
                 } else {
                     throw new IOException(
                                 "Unknown entry type at line " + lineNumber
@@ -220,7 +249,7 @@ public class DailyDiaryManager implements FileStorage{
             saveToFile(DIARY_FILE);
         } catch (IOException ex){
             throw new UncheckedIOException(
-                "Could not load diary.", ex
+                "Could not save diary.", ex
             );
         }
     }
@@ -231,7 +260,7 @@ public class DailyDiaryManager implements FileStorage{
             loadFromFile(DIARY_FILE);
         } catch (IOException ex){
             throw new UncheckedIOException(
-                "Could not load diary.", ex
+                "Could not save diary.", ex
             );
         }
     }

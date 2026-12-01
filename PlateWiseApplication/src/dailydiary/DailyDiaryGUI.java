@@ -7,6 +7,7 @@ package dailydiary;
 import java.io.IOException;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import java.time.format.DateTimeFormatter;
 
 /**
  *
@@ -64,6 +65,38 @@ public class DailyDiaryGUI extends javax.swing.JPanel {
        
        mealsTab.setModel(model);
        updateNutritionProgress();
+       refreshNutritionHistory();
+    }
+    
+    private void  refreshNutritionHistory(){
+        DefaultTableModel model = new DefaultTableModel(
+                new String[]{
+                    "Date",
+                    "Calories (kcal)",
+                    "Protein (g)",
+                    "Carbs (g)",
+                    "Fat (g)"
+                }, 0
+        ) {
+            @Override
+            public boolean isCellEditable(int row, int column){
+                return false;
+            }
+        };
+        
+        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd MMM yyyy");
+        
+        for(NutritionSummary summary : diaryManager.getDailyNutritionSummaries()){
+            model.addRow(new Object[]{
+                summary.getDate().format(dateFormatter),
+                String.format("%.1f", summary.getTotalCalories()),
+                String.format("%.1f", summary.getTotalProtein()),
+                String.format("%.1f", summary.getTotalCarbs()),
+                String.format("%.1f", summary.getTotalFat()),
+            });
+        }
+        
+        nutritionTable.setModel(model);
     }
     
     private void updateNutritionProgress() {
