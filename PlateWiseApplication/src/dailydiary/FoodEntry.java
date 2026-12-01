@@ -22,16 +22,18 @@ public abstract class FoodEntry {
      private double fat;
      private LocalDate entryDate;
      
+    //consructor date-aware
+     public  FoodEntry(String foodName, String mealType, String quantity, 
+                    double calories, double protein, double carbs, double fat) {
+         
+                    this(foodName, mealType, quantity, calories, protein, carbs, fat, LocalDate.now());
+     }
+        
+     
     //constructor
     public FoodEntry(String foodName, String mealType, String quantity, 
-                    double calories, double protein, double carbs, double fat, LocalDate entryDate) {
-        
-        //Validate date
-        if(entryDate == null){
-            throw new IllegalArgumentException(
-                    "Entry date cnanot be null."
-            );
-        }
+                    double calories, double protein, double carbs, double fat, LocalDate entryDate
+        ) {
         
         //Validate inputs
         validateText(foodName,"Food Name");
@@ -42,6 +44,13 @@ public abstract class FoodEntry {
         validateNutritionValue(protein,"Protein");
         validateNutritionValue(carbs,"Carbs");
         validateNutritionValue(fat,"Fat");
+        
+        //Validate date
+        if(entryDate == null){
+            throw new IllegalArgumentException(
+                    "Entry date cannot be null."
+            );
+        }
         
         //Initialise attributes
         this.foodName = foodName.trim();
