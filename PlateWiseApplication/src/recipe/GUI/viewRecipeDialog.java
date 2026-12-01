@@ -28,6 +28,8 @@ public class viewRecipeDialog extends JDialog {
     private static final Logger logger = Logger.getLogger(viewRecipeDialog.class.getName());
     private final Recipe recipe;
 
+    Pantry pantry = new Pantry();
+
     /**
      * Creates new form viewRecipeDialog
      */
@@ -335,7 +337,9 @@ public class viewRecipeDialog extends JDialog {
 
         // Generate the shopping list
         if (generator != null) {
-            generator.generateShoppingList(recipe.getIngredients()); // Generate the shopping list based on the user's choice
+            generator.generateShoppingList(recipe.getIngredients(), pantry.getItems()); // Generate the shopping list based on the user's choice
+        }else {
+            JOptionPane.showMessageDialog(this, "Error generating shopping list.");
         }
 
     }//GEN-LAST:event_addShopListBtnActionPerformed

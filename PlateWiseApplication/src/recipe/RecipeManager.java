@@ -45,6 +45,12 @@ public class RecipeManager implements Persistency.FileStorage {
         try {
             f = new File("data/recipes.dat");
 
+            //if the file doesn't exist, create it
+            if(!f.exists()){
+                recipes = new ArrayList<>();
+                return;
+            }
+
             fStream = new FileInputStream(f);
             oStream = new ObjectInputStream(fStream);
 
