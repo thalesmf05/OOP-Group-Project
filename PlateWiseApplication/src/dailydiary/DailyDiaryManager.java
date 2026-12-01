@@ -13,6 +13,8 @@ import java.io.FileWriter;
 import java.io.IOException;
 import Persistency.FileStorage;
 import java.io.UncheckedIOException;
+import java.time.LocalDate;
+import java.time.DateTimeException;
 
 /**
  * This file manages the user's daily food entries
@@ -92,6 +94,7 @@ public class DailyDiaryManager implements FileStorage{
                     
                     line = String.join("|",
                             "HOME",
+                            entry.getEntryDate().toString(),
                             entry.getFoodName(),
                             entry.getMealType(),
                             entry.getQuantity(),
@@ -106,6 +109,7 @@ public class DailyDiaryManager implements FileStorage{
                     
                     line = String.join("|",
                             "TAKEAWAY",
+                            entry.getEntryDate().toString(),
                             entry.getFoodName(),
                             entry.getMealType(),
                             entry.getQuantity(),
@@ -120,10 +124,11 @@ public class DailyDiaryManager implements FileStorage{
                 }
                 
                 writer.write(line);
-                writer.newLine();             }
+                writer.newLine();             
             }
-      
         }
+      
+    }
     
     public void loadFromFile(String fileName) throws IOException{
         File file = new File(fileName);
@@ -144,39 +149,60 @@ public class DailyDiaryManager implements FileStorage{
                 
                 String[] data = line.split("\\|", - 1);
                 
-                if(data.length != 9){
-                    throw new IOException(
-                    "Invalid record at line " + lineNumber);
-                }
+                LocalDate entryDate;
+                int offset;
                 
+                // detect which file formate we are reading
+                if(data.length == 9){
+                    entryDate = LocalDate.now();
+                    offset = 0;
+                } else if(data.length == 10){
+                    offset = -1;
+                    
+                    try{
+                        entryDate = LocalDate.parse(data[1]);
+                    } catch(DateTimeException ex){
+                        throw new IOException(
+                            "Invalid data at line " + lineNumber, ex
+                    );
+                    }
+                } else {
+                    throw new IOException(
+                                "Unknown entry type at line " + lineNumber
+                        );
+                }
+              
                 try{
                     FoodEntry entry;
                     
                     if(data[0].equals("HOME")) {
                         entry = new HomeCookedEntry( 
-                                data[1],data[2], data[3],
-                                Double.parseDouble(data[4]),
-                                Double.parseDouble(data[5]),
-                                Double.parseDouble(data[6]),
-                                Double.parseDouble(data[7]),
-                                data[8]
+                                data[1 + offset],data[2 + offset], data[3 + offset],
+                                Double.parseDouble(data[4 + offset]),
+                                Double.parseDouble(data[5 + offset]),
+                                Double.parseDouble(data[6 + offset]),
+                                Double.parseDouble(data[7 + offset]),
+                                data[8 + offset],
+                                entryDate
                         );
                     } else if (data[0].equals("TAKEAWAY")){
                         entry = new TakeawayEntry( 
-                                data[1],data[2], data[3],
-                                Double.parseDouble(data[4]),
-                                Double.parseDouble(data[5]),
-                                Double.parseDouble(data[6]),
-                                Double.parseDouble(data[7]),
-                                data[8]
+                                data[1 + offset],data[2 + offset], data[3 + offset],
+                                Double.parseDouble(data[4 + offset]),
+                                Double.parseDouble(data[5 + offset]),
+                                Double.parseDouble(data[6 + offset]),
+                                Double.parseDouble(data[7 + offset]),
+                                data[8 + offset],
+                                entryDate
                         );
                     } else {
-                        throw new IOException(
+                         throw new IOException(
                                 "Unknown entry type at line " + lineNumber
                         );
                     }
                     
                     loadedEntries.add(entry);
+                    
                 } catch(IllegalArgumentException ex){
                     throw new IOException(
                             "Invalid data at line " + lineNumber, ex
@@ -194,7 +220,7 @@ public class DailyDiaryManager implements FileStorage{
             saveToFile(DIARY_FILE);
         } catch (IOException ex){
             throw new UncheckedIOException(
-                "could not save diary.", ex
+                "Could not load diary.", ex
             );
         }
     }
@@ -205,7 +231,7 @@ public class DailyDiaryManager implements FileStorage{
             loadFromFile(DIARY_FILE);
         } catch (IOException ex){
             throw new UncheckedIOException(
-                "could not save diary.", ex
+                "Could not load diary.", ex
             );
         }
     }
