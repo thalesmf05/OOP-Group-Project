@@ -529,19 +529,19 @@ public class AddAndEditRecipeDialog extends JDialog {
             return; // Exit the method if validation fails
         }
 
-        // If editing an existing recipe, use its ID
+        //create a new recipe object with the updated values
         Recipe updatedRecipe = new Recipe(
-                recipeToEdit.getId(),
                 recipeName.trim(),
-                time,
-                type,
-                calories,
-                protein,
-                fat,
                 carbs,
+                fat,
+                protein,
+                calories,
+                type,
+                time,
                 currentIngredients
         );
-        recipeManager.editRecipe(updatedRecipe); //edit the recipe in the recipe manager
+
+        recipeManager.editRecipe(updatedRecipe, recipeToEdit); //edit the recipe in the recipe manager
         recipeManager.saveToFile();
         currentIngredients.clear();
 
@@ -576,24 +576,20 @@ public class AddAndEditRecipeDialog extends JDialog {
                     saveDuplicateRecipe(recipeName, type);
                     return; //exit the method after saving the duplicated recipe
                 }
-
-                //Save duplicated recipe workflow
-                saveDuplicateRecipe(recipeName, type);
-                return; //exit the method after saving the duplicated recipe
             }
 
             //Create a new recipe object
             Recipe newRecipe = new Recipe(
-                    0, // ID will be assigned by the recipe manager
                     recipeName.trim(),
-                    time,
-                    type,
-                    calories,
-                    protein,
-                    fat,
                     carbs,
+                    fat,
+                    protein,
+                    calories,
+                    type,
+                    time,
                     currentIngredients
             );
+
             recipeManager.addRecipe(newRecipe); // Add the new recipe to the recipe manager
             recipeManager.saveToFile();
             currentIngredients.clear();

@@ -79,17 +79,15 @@ public class RecipeManager implements Persistency.FileStorage {
         recipes.add(recipe);
     }
 
-    //there is no need to get the id from the old recipe object as the new object was created using the same id on the recipe constructor
-    public void editRecipe(Recipe updatedRecipe){ //replace the old recipe with the updated recipe
-        for (int i = 0; i < recipes.size(); i++) {
-            if (recipes.get(i).getId() == updatedRecipe.getId()) {
-                recipes.set(i, updatedRecipe);
-                return;
-            }
-        }
-        throw new IllegalArgumentException("Recipe not found: " + updatedRecipe.getId());
-    }
+    public void editRecipe(Recipe updatedRecipe, Recipe originalRecipe){ //replace the old recipe with the updated recipe
+        int index = recipes.indexOf(originalRecipe);
 
+        if(index != -1){
+            recipes.set(index, updatedRecipe);
+        }else {
+            JOptionPane.showMessageDialog(null, "Recipe not found");
+        }
+    }
     public void deleteRecipe(Recipe recipe){
         recipes.remove(recipe);
     }
