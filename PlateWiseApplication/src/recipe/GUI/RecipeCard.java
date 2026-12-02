@@ -17,7 +17,6 @@ public class RecipeCard extends javax.swing.JPanel {
     private final Recipe recipe;
     private final RecipeManager recipeManager;
     private final MealPlannerGUI mealPlannerGUI;
-
     /**
      * Creates new form RecipeCard
      */
@@ -60,6 +59,7 @@ public class RecipeCard extends javax.swing.JPanel {
         carbsValueLbl = new javax.swing.JLabel();
         proteinValueLbl = new javax.swing.JLabel();
         fatValueLbl = new javax.swing.JLabel();
+        editBtn = new javax.swing.JButton();
 
         setBackground(new java.awt.Color(70, 93, 120));
         setForeground(new java.awt.Color(255, 255, 255));
@@ -96,7 +96,6 @@ public class RecipeCard extends javax.swing.JPanel {
 
         viewBtn.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
         viewBtn.setText("View ");
-        viewBtn.setEnabled(false);
         viewBtn.addActionListener(this::viewBtnActionPerformed);
 
         caloriesValueLbl.setForeground(new java.awt.Color(255, 255, 255));
@@ -111,34 +110,17 @@ public class RecipeCard extends javax.swing.JPanel {
         fatValueLbl.setForeground(new java.awt.Color(255, 255, 255));
         fatValueLbl.setText("18 g");
 
+        editBtn.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
+        editBtn.setText("Edit");
+        editBtn.addActionListener(this::editBtnActionPerformed);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(recipeTypeLbl))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(62, 62, 62)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(layout.createSequentialGroup()
-                                .addComponent(caloriesLbl)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(caloriesValueLbl))
-                            .addGroup(layout.createSequentialGroup()
-                                .addComponent(carbsLbl)
-                                .addGap(18, 18, 18)
-                                .addComponent(carbsValueLbl)))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(proteinLbl)
-                            .addComponent(fatLbl))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(fatValueLbl)
-                            .addComponent(proteinValueLbl))))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(recipeTypeLbl)
                 .addGap(99, 99, 99))
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                 .addContainerGap()
@@ -148,15 +130,37 @@ public class RecipeCard extends javax.swing.JPanel {
                         .addContainerGap())
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                         .addGap(0, 0, Short.MAX_VALUE)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                                .addComponent(timeLbl)
-                                .addGap(201, 201, 201))
-                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                                .addComponent(viewBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(deleteBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(81, 81, 81))))))
+                        .addComponent(timeLbl)
+                        .addGap(201, 201, 201))))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addGap(62, 62, 62)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(caloriesLbl)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(caloriesValueLbl))
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(carbsLbl)
+                        .addGap(18, 18, 18)
+                        .addComponent(carbsValueLbl)))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 24, Short.MAX_VALUE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(proteinLbl)
+                    .addComponent(fatLbl))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(fatValueLbl)
+                    .addComponent(proteinValueLbl))
+                .addGap(98, 98, 98))
+            .addGroup(layout.createSequentialGroup()
+                .addGap(23, 23, 23)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(viewBtn, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(editBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 145, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(deleteBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 144, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -179,11 +183,13 @@ public class RecipeCard extends javax.swing.JPanel {
                     .addComponent(fatLbl)
                     .addComponent(carbsValueLbl)
                     .addComponent(fatValueLbl))
-                .addGap(27, 27, 27)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 22, Short.MAX_VALUE)
+                .addComponent(viewBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(deleteBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(viewBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(38, Short.MAX_VALUE))
+                    .addComponent(editBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(deleteBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(14, 14, 14))
         );
     }// </editor-fold>//GEN-END:initComponents
 
@@ -237,9 +243,18 @@ public class RecipeCard extends javax.swing.JPanel {
     }//GEN-LAST:event_deleteBtnActionPerformed
 
     private void viewBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_viewBtnActionPerformed
-        //TODO create the view page
-        
+        //open the viewRecipeDialog to show the recipe's details
+        viewRecipeDialog viewDialog = new viewRecipeDialog(null, true, recipe);
+        viewDialog.setVisible(true);
     }//GEN-LAST:event_viewBtnActionPerformed
+
+    private void editBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_editBtnActionPerformed
+        //open the AddAndEditRecipeDialog to edit the recipe's details
+        AddAndEditRecipeDialog editDialog = new AddAndEditRecipeDialog(null, true, mealPlannerGUI, recipeManager, recipe);
+        editDialog.setVisible(true);
+
+        //TODO: Refresh the recipe card after editing. This can be done by calling a method in MealPlannerGUI to refresh the displayed cards.
+    }//GEN-LAST:event_editBtnActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -248,6 +263,7 @@ public class RecipeCard extends javax.swing.JPanel {
     private javax.swing.JLabel carbsLbl;
     private javax.swing.JLabel carbsValueLbl;
     private javax.swing.JButton deleteBtn;
+    private javax.swing.JButton editBtn;
     private javax.swing.JLabel fatLbl;
     private javax.swing.JLabel fatValueLbl;
     private javax.swing.JLabel proteinLbl;

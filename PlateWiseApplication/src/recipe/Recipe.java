@@ -13,11 +13,6 @@ import java.util.ArrayList;
  */
 public class Recipe implements Serializable {
     private static final long serialVersionUID = 1L; //serial version UID
-
-    private static int nextId = 1; //static variable to keep track of the next id
-    private static int countRecipes = 0; //count the number of recipes
-
-    private final int id;//unique id for each recipe
     private String name;
     private int timeInMinutes;
     private String mealType;
@@ -32,7 +27,6 @@ public class Recipe implements Serializable {
     //CONSTRUCTORS
     //new recipe, automatically generates a new id
     public Recipe(String name, double carbs, double fat, double protein, double calories, String mealType, int timeInMinutes, ArrayList<Ingredient> ingredients) {
-        this.id = nextId; //set the id to the nextId
         this.name = name;
         this.carbs = carbs;
         this.fat = fat;
@@ -40,28 +34,11 @@ public class Recipe implements Serializable {
         this.calories = calories;
         this.mealType = mealType;
         this.timeInMinutes = timeInMinutes;
-        this.ingredients = ingredients;
-        nextId++; //increment the nextId for the next recipe
-        countRecipes++; //increment the count of recipes
+        this.ingredients = new ArrayList<>(ingredients);
     }
 
-    //recipe that already exists and will be edited, this doesn't generate a new id rather sets the old recipe id
-    public Recipe(int id, String name, int timeInMinutes, String mealType, double calories, double protein, double fat, double carbs, ArrayList<Ingredient> ingredients) {
-        this.id = id;
-        this.name = name;
-        this.timeInMinutes = timeInMinutes;
-        this.mealType = mealType;
-        this.calories = calories;
-        this.protein = protein;
-        this.fat = fat;
-        this.carbs = carbs;
-        this.ingredients = ingredients;
-    }
 
     //GETTERS AND SETTERS
-    public int getId() {
-        return id;
-    }
 
     public String getName() {
         return name;
@@ -104,10 +81,6 @@ public class Recipe implements Serializable {
         ingredients.remove(ingredient);
     }
 
-    //there is no need to get the id from the old ingredient object as the new object was created using the same id on the ingredient constructor
-    public void editIngredient(Ingredient updatedIngredient){
-        ingredients.set(updatedIngredient.getId(), updatedIngredient); //replace the old ingredient with the updated ingredient
-    }
 
     //OTHER METHODS
     public int countRecipes(){ //returns the number of recipes
