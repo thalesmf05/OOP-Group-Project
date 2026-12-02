@@ -52,7 +52,7 @@ public abstract class ShoppingListGenerator {
             // Add each item to the shopping list
             shoppingListManager.addItem(item);
         }
-
+        ingredientToAddList.clear();
         shoppingListManager.saveToFile();
     }
 }
