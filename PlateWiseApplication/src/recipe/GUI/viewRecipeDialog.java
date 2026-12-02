@@ -6,6 +6,7 @@ package recipe.GUI;
 
 import ShoppingList.GenerateAll;
 import ShoppingList.GenerateMissing;
+import ShoppingList.ShoppingListGUI;
 import pantry.Pantry;
 import recipe.Ingredient;
 import recipe.Recipe;
@@ -338,6 +339,7 @@ public class viewRecipeDialog extends JDialog {
         // Generate the shopping list
         if (generator != null) {
             generator.generateShoppingList(recipe.getIngredients(), pantry.getItems()); // Generate the shopping list based on the user's choice
+            dispose();
         }else {
             JOptionPane.showMessageDialog(this, "Error generating shopping list.");
         }
