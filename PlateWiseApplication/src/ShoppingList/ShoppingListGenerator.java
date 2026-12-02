@@ -52,5 +52,7 @@ public abstract class ShoppingListGenerator {
             // Add each item to the shopping list
             shoppingListManager.addItem(item);
         }
+
+        shoppingListManager.saveToFile();
     }
 }

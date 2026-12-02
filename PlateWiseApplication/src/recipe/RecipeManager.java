@@ -45,8 +45,8 @@ public class RecipeManager implements Persistency.FileStorage {
         try {
             f = new File("data/recipes.dat");
 
-            //if the file doesn't exist, create it
-            if(!f.exists()){
+            //if the file doesn't exist or is empty, start with an empty arraylist
+            if(!f.exists() || f.length() == 0){
                 recipes = new ArrayList<>();
                 return;
             }

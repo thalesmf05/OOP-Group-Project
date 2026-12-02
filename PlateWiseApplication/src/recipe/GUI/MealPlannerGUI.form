@@ -40,9 +40,9 @@
                       <Group type="103" groupAlignment="0" attributes="0">
                           <Component id="subTitleLbl" min="-2" pref="327" max="-2" attributes="0"/>
                           <Component id="saveRecipesLbl" alignment="0" min="-2" pref="158" max="-2" attributes="0"/>
-                          <Component id="recipesScrollPane" alignment="0" min="-2" pref="735" max="-2" attributes="0"/>
+                          <Component id="recipesScrollPane" alignment="0" min="-2" pref="920" max="-2" attributes="0"/>
                       </Group>
-                      <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
+                      <EmptySpace min="0" pref="41" max="32767" attributes="0"/>
                   </Group>
               </Group>
           </Group>
@@ -76,7 +76,7 @@
         <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
           <Color blue="ff" green="ff" red="ff" type="rgb"/>
         </Property>
-        <Property name="text" type="java.lang.String" value="Meal Planner"/>
+        <Property name="text" type="java.lang.String" value="Recipe List"/>
       </Properties>
     </Component>
     <Component class="javax.swing.JLabel" name="subTitleLbl">
@@ -147,7 +147,7 @@
           <Layout>
             <DimensionLayout dim="0">
               <Group type="103" groupAlignment="0" attributes="0">
-                  <EmptySpace min="0" pref="725" max="32767" attributes="0"/>
+                  <EmptySpace min="0" pref="910" max="32767" attributes="0"/>
               </Group>
             </DimensionLayout>
             <DimensionLayout dim="1">

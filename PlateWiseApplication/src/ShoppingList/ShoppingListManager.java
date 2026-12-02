@@ -67,6 +67,12 @@ public class ShoppingListManager implements Persistency.FileStorage {
         try {
             f = new File("data/shoppingList.dat");
 
+            //if the file doesn't exist or is empty, start with an empty arraylist
+            if (!f.exists() || f.length() == 0) {
+                shoppingListItems = new ArrayList<>();
+                return;
+            }
+
             fStream = new FileInputStream(f);
             oStream = new ObjectInputStream(fStream);
 

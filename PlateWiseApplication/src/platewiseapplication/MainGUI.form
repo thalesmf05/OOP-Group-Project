@@ -67,7 +67,7 @@
                   <Group type="103" groupAlignment="0" attributes="0">
                       <Component id="applicationNameLbl" min="-2" max="-2" attributes="0"/>
                       <Group type="103" groupAlignment="0" max="-2" attributes="0">
-                          <Component id="mealPlannerBtn" max="32767" attributes="0"/>
+                          <Component id="recipeBtn" max="32767" attributes="0"/>
                           <Component id="pantryBtn" max="32767" attributes="0"/>
                           <Component id="dailyDiaryBtn" max="32767" attributes="0"/>
                           <Component id="shoppingListBtn" alignment="0" max="32767" attributes="0"/>
@@ -87,7 +87,7 @@
                   <EmptySpace min="-2" pref="30" max="-2" attributes="0"/>
                   <Component id="pantryBtn" min="-2" max="-2" attributes="0"/>
                   <EmptySpace min="-2" pref="30" max="-2" attributes="0"/>
-                  <Component id="mealPlannerBtn" min="-2" max="-2" attributes="0"/>
+                  <Component id="recipeBtn" min="-2" max="-2" attributes="0"/>
                   <EmptySpace min="-2" pref="30" max="-2" attributes="0"/>
                   <Component id="shoppingListBtn" min="-2" max="-2" attributes="0"/>
                   <EmptySpace pref="326" max="32767" attributes="0"/>
@@ -107,15 +107,15 @@
             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="dailyDiaryBtnActionPerformed"/>
           </Events>
         </Component>
-        <Component class="javax.swing.JToggleButton" name="mealPlannerBtn">
+        <Component class="javax.swing.JToggleButton" name="recipeBtn">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
               <Font name="SansSerif" size="18" style="1"/>
             </Property>
-            <Property name="text" type="java.lang.String" value="Meal Planner"/>
+            <Property name="text" type="java.lang.String" value="Recipes"/>
           </Properties>
           <Events>
-            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="mealPlannerBtnActionPerformed"/>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="recipeBtnActionPerformed"/>
           </Events>
         </Component>
         <Component class="javax.swing.JToggleButton" name="pantryBtn">
@@ -146,7 +146,6 @@
               <Font name="SansSerif" size="18" style="1"/>
             </Property>
             <Property name="text" type="java.lang.String" value="Shopping List"/>
-            <Property name="enabled" type="boolean" value="false"/>
           </Properties>
           <Events>
             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="shoppingListBtnActionPerformed"/>

@@ -127,7 +127,7 @@ public class MealPlannerGUI extends javax.swing.JPanel {
 
         titleLbl.setFont(new java.awt.Font("SansSerif", 1, 24)); // NOI18N
         titleLbl.setForeground(new java.awt.Color(255, 255, 255));
-        titleLbl.setText("Meal Planner");
+        titleLbl.setText("Recipe List");
 
         subTitleLbl.setFont(new java.awt.Font("SansSerif", 0, 16)); // NOI18N
         subTitleLbl.setForeground(new java.awt.Color(255, 255, 255));
@@ -155,7 +155,7 @@ public class MealPlannerGUI extends javax.swing.JPanel {
         recipesContainerPnl.setLayout(recipesContainerPnlLayout);
         recipesContainerPnlLayout.setHorizontalGroup(
             recipesContainerPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 725, Short.MAX_VALUE)
+            .addGap(0, 910, Short.MAX_VALUE)
         );
         recipesContainerPnlLayout.setVerticalGroup(
             recipesContainerPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -180,8 +180,8 @@ public class MealPlannerGUI extends javax.swing.JPanel {
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(subTitleLbl, javax.swing.GroupLayout.PREFERRED_SIZE, 327, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(saveRecipesLbl, javax.swing.GroupLayout.PREFERRED_SIZE, 158, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(recipesScrollPane, javax.swing.GroupLayout.PREFERRED_SIZE, 735, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(0, 0, Short.MAX_VALUE))))
+                            .addComponent(recipesScrollPane, javax.swing.GroupLayout.PREFERRED_SIZE, 920, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(0, 41, Short.MAX_VALUE))))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
