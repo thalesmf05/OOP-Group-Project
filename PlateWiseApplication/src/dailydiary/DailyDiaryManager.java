@@ -90,6 +90,21 @@ public class DailyDiaryManager implements FileStorage{
         return true;
     }
     
+    public boolean updateEntry(FoodEntry oldEntry, FoodEntry updatedEntry){
+        if(oldEntry == null || updatedEntry == null){
+            return false;
+        }
+        
+        int index = entries.indexOf(oldEntry);
+        
+        if(index == -1){
+            return false;
+        }
+        
+        entries.set(index, updatedEntry);
+        return true;
+    }
+    
     // return the number of entries
     public int getEntryCount(){
         return entries.size();

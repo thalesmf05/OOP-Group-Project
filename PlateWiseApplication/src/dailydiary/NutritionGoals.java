@@ -17,7 +17,8 @@ import java.io.ObjectOutputStream;
  * 
  * @author matheusreis
  */
-public class NutritionGoals {
+public class NutritionGoals implements Serializable {
+    private static final long serialVersionUID = 1L;
     private static final String GOALS_FILE = "data/nutrition_goals.dat";
     
     //default target used when no saved goals exist

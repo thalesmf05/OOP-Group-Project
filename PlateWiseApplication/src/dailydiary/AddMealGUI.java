@@ -216,7 +216,7 @@ public class AddMealGUI extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void foodNameTxtActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_foodNameTxtActionPerformed
-        // TODO add your handling code here:
+        mealTypeCombo.requestFocusInWindow();
     }//GEN-LAST:event_foodNameTxtActionPerformed
 
     private void mealTypeComboActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mealTypeComboActionPerformed
@@ -333,23 +333,23 @@ public class AddMealGUI extends javax.swing.JFrame {
     }//GEN-LAST:event_cancelBtnActionPerformed
 
     private void caloriesTxtActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_caloriesTxtActionPerformed
-        // TODO add your handling code here:
+        proteinTxt.requestFocusInWindow();
     }//GEN-LAST:event_caloriesTxtActionPerformed
 
     private void proteinTxtActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_proteinTxtActionPerformed
-        // TODO add your handling code here:
+        carbsTxt.requestFocusInWindow();
     }//GEN-LAST:event_proteinTxtActionPerformed
 
     private void carbsTxtActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_carbsTxtActionPerformed
-        // TODO add your handling code here:
+        fatTxt.requestFocusInWindow();
     }//GEN-LAST:event_carbsTxtActionPerformed
 
     private void fatTxtActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_fatTxtActionPerformed
-        // TODO add your handling code here:
+        saveMealBtn.doClick();
     }//GEN-LAST:event_fatTxtActionPerformed
 
     private void quantityTxtActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_quantityTxtActionPerformed
-        // TODO add your handling code here:
+        caloriesTxt.requestFocusInWindow();
     }//GEN-LAST:event_quantityTxtActionPerformed
 
     /**
