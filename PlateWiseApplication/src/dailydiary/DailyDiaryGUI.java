@@ -71,6 +71,8 @@ public class DailyDiaryGUI extends javax.swing.JPanel {
                     
                     if(row >= 0){
                         mealsTab.setRowSelectionInterval(row, row);
+                    } else{
+                        mealsTab.clearSelection();
                     }
                     
                     menu.show(mealsTab, event.getX(), event.getY());
