@@ -127,7 +127,7 @@ public class MealPlannerGUI extends javax.swing.JPanel {
 
         titleLbl.setFont(new java.awt.Font("SansSerif", 1, 24)); // NOI18N
         titleLbl.setForeground(new java.awt.Color(255, 255, 255));
-        titleLbl.setText("Meal Planner");
+        titleLbl.setText("Recipe List");
 
         subTitleLbl.setFont(new java.awt.Font("SansSerif", 0, 16)); // NOI18N
         subTitleLbl.setForeground(new java.awt.Color(255, 255, 255));
@@ -155,7 +155,7 @@ public class MealPlannerGUI extends javax.swing.JPanel {
         recipesContainerPnl.setLayout(recipesContainerPnlLayout);
         recipesContainerPnlLayout.setHorizontalGroup(
             recipesContainerPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 705, Short.MAX_VALUE)
+            .addGap(0, 910, Short.MAX_VALUE)
         );
         recipesContainerPnlLayout.setVerticalGroup(
             recipesContainerPnlLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -171,19 +171,17 @@ public class MealPlannerGUI extends javax.swing.JPanel {
             .addGroup(layout.createSequentialGroup()
                 .addGap(39, 39, 39)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addComponent(titleLbl, javax.swing.GroupLayout.PREFERRED_SIZE, 164, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 423, Short.MAX_VALUE)
+                        .addComponent(addRecipeBtn, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(254, 254, 254))
                     .addGroup(layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(subTitleLbl, javax.swing.GroupLayout.PREFERRED_SIZE, 327, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(saveRecipesLbl, javax.swing.GroupLayout.PREFERRED_SIZE, 158, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(0, 0, Short.MAX_VALUE))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addComponent(recipesScrollPane)
-                            .addGroup(layout.createSequentialGroup()
-                                .addComponent(titleLbl, javax.swing.GroupLayout.PREFERRED_SIZE, 164, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(addRecipeBtn, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                        .addGap(254, 254, 254))))
+                            .addComponent(saveRecipesLbl, javax.swing.GroupLayout.PREFERRED_SIZE, 158, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(recipesScrollPane, javax.swing.GroupLayout.PREFERRED_SIZE, 920, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(0, 41, Short.MAX_VALUE))))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -202,7 +200,7 @@ public class MealPlannerGUI extends javax.swing.JPanel {
         );
     }// </editor-fold>//GEN-END:initComponents
     private void addRecipeBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addRecipeBtnActionPerformed
-        AddRecipeDialog dialog = new AddRecipeDialog(javax.swing.JOptionPane.getFrameForComponent(this), true, this, recipeManager);
+        AddAndEditRecipeDialog dialog = new AddAndEditRecipeDialog(javax.swing.JOptionPane.getFrameForComponent(this), true, this, recipeManager);
         dialog.setLocationRelativeTo(this);
         dialog.setVisible(true);
     }//GEN-LAST:event_addRecipeBtnActionPerformed
