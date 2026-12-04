@@ -164,9 +164,11 @@ public class DailyDiaryGUI extends javax.swing.JPanel {
         refreshNutritionHistory();
 
         int row = displayedEntries.indexOf(foundEntry);
+
         if(row >= 0){
             mealsTab.setRowSelectionInterval(row, row);
-            mealsTab.scrollRectToVisible(mealsTab.getCellRect(row, 0, true));
+        } else{
+            mealsTab.clearSelection();
         }
     }
 
@@ -350,9 +352,14 @@ public class DailyDiaryGUI extends javax.swing.JPanel {
         selectedDateFilter = selectedDate;
         DefaultTableModel model = new DefaultTableModel(
                 new String[]{
-                    "Meal Type", "Food Item", "Quantity",
-                    "Calories", "Macros", "Type"
-                }, 0 
+                    "Date",
+                    "Meal Type",
+                    "Food Name",
+                    "Quantity",
+                    "Calories (kcal)",
+                    "Macros",
+                    "Entry Type"
+                }, 0
         ){
             @Override
             public boolean isCellEditable(int row, int column){
@@ -360,7 +367,10 @@ public class DailyDiaryGUI extends javax.swing.JPanel {
             }
         };
        
+        //clear the displayedEntries list before repopulating it
        displayedEntries.clear();
+
+       //populate the table model with entries from the diary manager
        for(FoodEntry entry : diaryManager.getEntries()){
            
            //skip entries that do not belong to the selected date
@@ -378,6 +388,9 @@ public class DailyDiaryGUI extends javax.swing.JPanel {
            );
            
            model.addRow(new Object[]{
+               entry.getEntryDate().format(
+                DateTimeFormatter.ofPattern("dd MMM yyyy")
+               ),
                entry.getMealType(),
                entry.getFoodName(),
                entry.getQuantity(),
@@ -389,6 +402,14 @@ public class DailyDiaryGUI extends javax.swing.JPanel {
        
        mealsTab.setModel(model);
        
+       //set practical widths for the seven table colums
+       int[] columnWidths = {100, 100, 190, 100, 90, 210, 110};
+
+       for(int i = 0; i < columnWidths.length; i++){
+           mealsTab.getColumnModel().getColumn(i).setPreferredWidth(columnWidths[i]);
+       }
+       
+       //update the meal heading label based on the selected date
        if(selectedDate == null){
            mealHeadingLbl.setText("Meals");
        } else{

@@ -220,7 +220,7 @@ public class AddMealGUI extends javax.swing.JFrame {
     }//GEN-LAST:event_foodNameTxtActionPerformed
 
     private void mealTypeComboActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mealTypeComboActionPerformed
-        // TODO add your handling code here:
+        // The selected meal type is read when Save meal is clicked
     }//GEN-LAST:event_mealTypeComboActionPerformed
 
     private void saveMealBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_saveMealBtnActionPerformed
