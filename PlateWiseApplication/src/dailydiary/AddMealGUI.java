@@ -40,10 +40,14 @@ public class AddMealGUI extends javax.swing.JFrame {
     //select igredients from the existing Pantry inventory
     private String selectIngredientsFromPantry() {
         
-        //load the pantry using the same file as the pantry module
-        Pantry pantry = PantryFileIO.loadPantry("pantry.dat");
+        //load the pantry using the shared PantruyFileIO implementation
+        PantryFileIO pantryFileIO = new PantryFileIO();
+        pantryFileIO.loadFromFile();
 
+        Pantry pantry = pantryFileIO.getPantry();
         ArrayList<PantryItem> items = pantry.getItems();
+
+
 
         //allow manual entry when the pantry is empty
         if (items.isEmpty()) {
