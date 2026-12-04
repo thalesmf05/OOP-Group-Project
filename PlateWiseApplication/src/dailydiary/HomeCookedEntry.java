@@ -3,6 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package dailydiary;
+import java.time.LocalDate;
 
 /**
  * home-cooked food entry.
@@ -10,6 +11,8 @@ package dailydiary;
  * @author matheusreis
  */
 public class HomeCookedEntry extends FoodEntry {
+    private static final long serialVersionUID = 1L;
+    
     //additional attribute
     private String ingredients;
     
@@ -17,8 +20,16 @@ public class HomeCookedEntry extends FoodEntry {
     public HomeCookedEntry(String foodName, String mealType, String quantity, 
                     double calories, double protein, double carbs, double fat, String ingredients){
         
+        this(foodName, mealType, quantity, calories, protein, carbs, fat, ingredients, LocalDate.now());
+    }
+    
+    // data aware constructor
+    public HomeCookedEntry(String foodName, String mealType, String quantity, 
+                    double calories, double protein, double carbs, double fat, 
+                    String ingredients, LocalDate entryDate){
+        
         // inherited attributes
-        super(foodName, mealType, quantity, calories, protein, carbs, fat);
+        super(foodName, mealType, quantity, calories, protein, carbs, fat, entryDate);
         
         // subclass attribute
         validateText(ingredients, "Ingredients");

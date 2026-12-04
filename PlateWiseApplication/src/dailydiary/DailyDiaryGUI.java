@@ -4,7 +4,10 @@
  */
 package dailydiary;
 
+import java.awt.event.ActionEvent;
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
@@ -15,18 +18,24 @@ import javax.swing.table.DefaultTableModel;
 public class DailyDiaryGUI extends javax.swing.JPanel {
     
     private final DailyDiaryManager diaryManager = new DailyDiaryManager();
-    private static final double CALORIE_GOAL = 2500;
-    private static final double PROTEIN_GOAL = 150;
-    private static final double CARBS_GOAL = 300;
-    private static final double FAT_GOAL = 80;
+    private final NutritionGoals nutritionGoals = new NutritionGoals();
+    private final java.util.ArrayList<FoodEntry> displayedEntries = new java.util.ArrayList<>();
+    
+    //null means that no historical date is selected
+    private LocalDate selectedDateFilter;
+    
     /**
      * Creates new form dailydiaryGUI
      */
     public DailyDiaryGUI() {
         initComponents();
+        loadNutritionGoals();
+        
+        //connect the save goals button to its action
+        saveGoalsBtn.addActionListener(event -> saveNutritionGoals());
         
         try{
-            diaryManager.loadFromFile("daily_diary.txt");
+            diaryManager.loadFromFile("data/daily_diary.dat");
         } catch(IOException ex) {
             JOptionPane.showMessageDialog(
                     this, "Could not load diary: " + ex.getMessage()
@@ -34,17 +43,345 @@ public class DailyDiaryGUI extends javax.swing.JPanel {
         }
         
         refreshMealsTable();
+        configureNutritionHistorySelection();
+        configureMealActions();
     }
     
+    private void configureMealActions(){
+        javax.swing.JPopupMenu menu = new javax.swing.JPopupMenu();
+        javax.swing.JMenuItem searchItem = new javax.swing.JMenuItem("Search meal");
+        javax.swing.JMenuItem editItem = new javax.swing.JMenuItem("Edit selected meal");
+        javax.swing.JMenuItem deleteItem = new javax.swing.JMenuItem("Delete selected meal");
+        
+        searchItem.addActionListener(event -> searchMeal());
+        editItem.addActionListener(event -> editSelectedMeal());
+        deleteItem.addActionListener(event -> deleteSelectedMeal());
+        
+        menu.add(searchItem);
+        menu.add(editItem);
+        menu.add(deleteItem);
+        
+        mealsTab.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        
+        //select the row under the mouse
+        mealsTab.addMouseListener(new java.awt.event.MouseAdapter() {
+            private void showMenu(java.awt.event.MouseEvent event){
+                if(event.isPopupTrigger()){
+                    int row = mealsTab.rowAtPoint(event.getPoint());
+                    
+                    if(row >= 0){
+                        mealsTab.setRowSelectionInterval(row, row);
+                    } else{
+                        mealsTab.clearSelection();
+                    }
+                    
+                    menu.show(mealsTab, event.getX(), event.getY());
+                }
+            }
+            
+            @Override
+            public void mousePressed(java.awt.event.MouseEvent event){
+                showMenu(event);
+            }
+            
+            @Override
+            public void mouseReleased(java.awt.event.MouseEvent event){
+                showMenu(event);
+            }
+        });
+        
+        //Ctrl + F opens the search prompt
+        mealsTab.getInputMap(
+                javax.swing.JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT
+        ).put(javax.swing.KeyStroke.getKeyStroke("control F"), "searchMeal");
+        
+        mealsTab.getActionMap().put(
+                "searchMeal", 
+                new javax.swing.AbstractAction() {
+                    @Override
+                    public void actionPerformed(ActionEvent event) {
+                       searchMeal();
+                    }
+                }
+        );
+    }
+
+    //return the FOodEntry represented by the selected table row
+    private FoodEntry getSelectedMeal(){
+        int selectedRow = mealsTab.getSelectedRow();
+        
+        if(selectedRow == -1){
+            javax.swing.JOptionPane.showMessageDialog(
+                    this, "Please select a meal entry first."
+            );
+            return null;
+        }
+        
+        int modelRow = mealsTab.convertRowIndexToModel(selectedRow);
+        
+        //check if the modelRow is within the bounds of displayedEntries
+        if(modelRow < 0 || modelRow >= displayedEntries.size()){
+            return null;
+        }
+        
+        return displayedEntries.get(modelRow);
+    }
+
+    //searches for a meal by its excat food name (case_insensitive)
+    private void searchMeal(){
+        String foodName = javax.swing.JOptionPane.showInputDialog(
+            this, "Enter the food name to search:"
+        );
+
+        if(foodName == null || foodName.trim().isEmpty()){
+            return;
+        }
+
+        //search for the meal entry by food name
+        FoodEntry foundEntry = diaryManager.searchEntry(foodName);
+
+        //display the search result
+        if(foundEntry == null){
+            javax.swing.JOptionPane.showMessageDialog(
+                    this, "No meal found with the name: " + foodName
+            );
+            return;
+        } else{
+            javax.swing.JOptionPane.showMessageDialog(
+                    this, 
+                    "Meal found:\n"
+                    + "Food Name: " + foundEntry.getFoodName() + "\n"
+                    + "Meal Type: " + foundEntry.getMealType() + "\n"
+                    + "Quantity: " + foundEntry.getQuantity() + "\n"
+                    + "Calories: " + foundEntry.getCalories() + " kcal\n"
+                    + "Protein: " + foundEntry.getProtein() + " g\n"
+                    + "Carbs: " + foundEntry.getCarbs() + " g\n"
+                    + "Fat: " + foundEntry.getFat() + " g\n"
+                    + "Date: " + foundEntry.getEntryDate()
+            );
+        }
+
+        //display the date containing the matching meal
+        refreshMealsTable(foundEntry.getEntryDate());
+        refreshNutritionHistory();
+
+        int row = displayedEntries.indexOf(foundEntry);
+
+        if(row >= 0){
+            mealsTab.setRowSelectionInterval(row, row);
+        } else{
+            mealsTab.clearSelection();
+        }
+    }
+
+    //edits the selected meal while preserving its entry subtype
+    private void editSelectedMeal(){
+        FoodEntry selected = getSelectedMeal();
+        
+        if(selected == null){
+            return;
+        }
+        
+        //open a dialog to edit the meal entry
+        javax.swing.JTextField foodNameField = new javax.swing.JTextField(selected.getFoodName());
+
+        javax.swing.JComboBox<String> mealTypeField = new javax.swing.JComboBox<>(
+                new String[]{"Breakfast", "Lunch", "Dinner", "Snack"}
+        );
+
+        mealTypeField.setSelectedItem(selected.getMealType());
+
+        javax.swing.JTextField quantityField = new javax.swing.JTextField(selected.getQuantity());
+
+        javax.swing.JTextField caloriesField = new javax.swing.JTextField(String.valueOf(selected.getCalories()));
+
+        javax.swing.JTextField proteinField = new javax.swing.JTextField(String.valueOf(selected.getProtein()));
+
+        javax.swing.JTextField carbsField = new javax.swing.JTextField(String.valueOf(selected.getCarbs()));
+
+        javax.swing.JTextField fatField = new javax.swing.JTextField(String.valueOf(selected.getFat()));
+
+        javax.swing.JTextField dateField = new javax.swing.JTextField(selected.getEntryDate().toString());
+
+        javax.swing.JTextField extraField;
+        String extraLabel;
+
+        if(selected instanceof HomeCookedEntry){
+            extraLabel = "Ingredients";
+            extraField = new javax.swing.JTextField(((HomeCookedEntry) selected).getIngredients());
+        } else {
+            extraLabel = "Restaurant";
+            extraField = new javax.swing.JTextField(((TakeawayEntry) selected).getRestaurantName());
+        }
+        
+        javax.swing.JPanel panel = new javax.swing.JPanel(new java.awt.GridLayout(0, 2, 8, 6));
+
+        panel.add(new javax.swing.JLabel("Food Name:"));
+        panel.add(foodNameField);
+
+        panel.add(new javax.swing.JLabel("Meal Type:"));
+        panel.add(mealTypeField);
+
+        panel.add(new javax.swing.JLabel("Quantity:"));
+        panel.add(quantityField);
+
+        panel.add(new javax.swing.JLabel("Calories:"));
+        panel.add(caloriesField);
+
+        panel.add(new javax.swing.JLabel("Protein (g):"));
+        panel.add(proteinField);
+
+        panel.add(new javax.swing.JLabel("Carbs (g):"));
+        panel.add(carbsField);
+
+        panel.add(new javax.swing.JLabel("Fat (g):"));
+        panel.add(fatField);
+
+        panel.add(new javax.swing.JLabel("Date (YYYY-MM-DD):"));
+        panel.add(dateField);
+
+        panel.add(new javax.swing.JLabel(extraLabel + ":"));
+        panel.add(extraField);
+
+        int choice = javax.swing.JOptionPane.showConfirmDialog(
+                this, panel, "Edit Meal", 
+                javax.swing.JOptionPane.OK_CANCEL_OPTION,
+                javax.swing.JOptionPane.PLAIN_MESSAGE
+        );
+
+        if(choice != javax.swing.JOptionPane.OK_OPTION){
+            return;
+        }
+
+        try{
+            String foodName = foodNameField.getText().trim();
+            String mealType = mealTypeField.getSelectedItem().toString();
+            String quantity = quantityField.getText().trim();
+
+            double calories = Double.parseDouble(caloriesField.getText().trim());
+            double protein = Double.parseDouble(proteinField.getText().trim());
+            double carbs = Double.parseDouble(carbsField.getText().trim());
+            double fat = Double.parseDouble(fatField.getText().trim());
+
+            LocalDate entryDate = LocalDate.parse(dateField.getText().trim());
+
+            FoodEntry updatedEntry;
+
+            if(selected instanceof HomeCookedEntry){
+                updatedEntry = new HomeCookedEntry(
+                        foodName, mealType, quantity, calories, protein, carbs, fat,
+                        extraField.getText().trim(), entryDate
+                );
+            } else {
+                updatedEntry = new TakeawayEntry(
+                        foodName, mealType, quantity, calories, protein, carbs, fat,
+                        extraField.getText().trim(), entryDate
+                );
+            }
+            
+            if(!diaryManager.updateEntry(selected, updatedEntry)){
+                JOptionPane.showMessageDialog(this, "Failed to update the meal entry.");
+                return;
+            }
+            
+            try{
+                diaryManager.saveToFile("data/daily_diary.dat");
+            } catch(IOException ex){
+                diaryManager.updateEntry(updatedEntry, selected);
+                throw ex;
+            }
+
+            refreshMealsTable(updatedEntry.getEntryDate());
+            refreshNutritionHistory();
+
+            javax.swing.JOptionPane.showMessageDialog(this, "Meal entry updated successfully.");
+
+        } catch(NumberFormatException ex){
+            javax.swing.JOptionPane.showMessageDialog(this, "Please enter valid numbers for calories and macronutrients.");
+        } catch(java.time.format.DateTimeParseException ex){
+            javax.swing.JOptionPane.showMessageDialog(this, "Please enter a valid date in the format YYYY-MM-DD.");
+        } catch(IllegalArgumentException ex){
+            javax.swing.JOptionPane.showMessageDialog(this, "Invalid input: " + ex.getMessage());
+        } catch(IOException ex){
+            javax.swing.JOptionPane.showMessageDialog(this, "Could not save changes: " + ex.getMessage());
+        }
+    }
+
+    //deletes the salected meal and saved the uipdated diary
+    private void deleteSelectedMeal(){
+        FoodEntry selected = getSelectedMeal();
+        
+        if(selected == null){
+            return;
+        }
+        
+        int choice = javax.swing.JOptionPane.showConfirmDialog(
+                this, "Delete \"" + selected.getFoodName() + "\"?",
+                "Confirm Deletion", javax.swing.JOptionPane.YES_NO_OPTION
+        );
+        
+        if(choice != javax.swing.JOptionPane.YES_OPTION){
+            return;
+        }
+        
+        if(!diaryManager.deleteEntry(selected)){
+            JOptionPane.showMessageDialog(this, "Failed to delete the meal entry.");
+            return;
+        }
+        
+        try{
+            diaryManager.saveToFile("data/daily_diary.dat");
+        } catch(IOException ex){
+            diaryManager.addEntry(selected);
+            JOptionPane.showMessageDialog(this, "Could not save changes: " + ex.getMessage());
+            return;
+        }
+        
+        refreshMealsTable(selectedDateFilter);
+        refreshNutritionHistory();
+        
+        JOptionPane.showMessageDialog(this, "Meal entry deleted successfully.");
+    }
+
+    // refresh complete diary and nutrition history
     private void refreshMealsTable(){
-       DefaultTableModel model = new DefaultTableModel(
+       refreshMealsTable(null);
+       refreshNutritionHistory();
+    }
+    
+    // display all meals ou only meals belonging to a selected date
+    private void refreshMealsTable(LocalDate selectedDate){
+        selectedDateFilter = selectedDate;
+        DefaultTableModel model = new DefaultTableModel(
                 new String[]{
-                    "Meal Type", "Food Item", "Quantity",
-                    "Calories", "Macros", "Actions"
-                }, 0 
-       );
+                    "Date",
+                    "Meal Type",
+                    "Food Name",
+                    "Quantity",
+                    "Calories (kcal)",
+                    "Macros",
+                    "Entry Type"
+                }, 0
+        ){
+            @Override
+            public boolean isCellEditable(int row, int column){
+                return false;
+            }
+        };
        
+        //clear the displayedEntries list before repopulating it
+       displayedEntries.clear();
+
+       //populate the table model with entries from the diary manager
        for(FoodEntry entry : diaryManager.getEntries()){
+           
+           //skip entries that do not belong to the selected date
+           if(selectedDate != null && !entry.getEntryDate().equals(selectedDate)){
+               continue;
+           }
+           
+           displayedEntries.add(entry);
+           
            String macros = String.format(
                    "P: %.1fg C: %.1fg F: %.1fg",
                    entry.getProtein(),
@@ -53,6 +390,9 @@ public class DailyDiaryGUI extends javax.swing.JPanel {
            );
            
            model.addRow(new Object[]{
+               entry.getEntryDate().format(
+                DateTimeFormatter.ofPattern("dd MMM yyyy")
+               ),
                entry.getMealType(),
                entry.getFoodName(),
                entry.getQuantity(),
@@ -63,56 +403,217 @@ public class DailyDiaryGUI extends javax.swing.JPanel {
        }
        
        mealsTab.setModel(model);
-       updateNutritionProgress();
+       
+       //set practical widths for the seven table colums
+       int[] columnWidths = {100, 100, 190, 100, 90, 210, 110};
+
+       for(int i = 0; i < columnWidths.length; i++){
+           mealsTab.getColumnModel().getColumn(i).setPreferredWidth(columnWidths[i]);
+       }
+       
+       //update the meal heading label based on the selected date
+       if(selectedDate == null){
+           mealHeadingLbl.setText("Meals");
+       } else{
+           String formattedDate = selectedDate.format(DateTimeFormatter.ofPattern("dd MMM yyyy"));
+           
+           mealHeadingLbl.setText("Meals - " + formattedDate);
+       }
+       updateNutritionProgress(selectedDate);
     }
     
-    private void updateNutritionProgress() {
+    
+    
+    private void  refreshNutritionHistory(){
+        DefaultTableModel model = new DefaultTableModel(
+                new String[]{
+                    "Date",
+                    "Calories (kcal)",
+                    "Protein (g)",
+                    "Carbs (g)",
+                    "Fat (g)"
+                }, 0
+        ) {
+            @Override
+            public boolean isCellEditable(int row, int column){
+                return false;
+            }
+        };
+        
+        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd MMM yyyy");
+        
+        for(NutritionSummary summary : diaryManager.getDailyNutritionSummaries()){
+            model.addRow(new Object[]{
+                summary.getDate().format(dateFormatter),
+                String.format("%.1f", summary.getTotalCalories()),
+                String.format("%.1f", summary.getTotalProtein()),
+                String.format("%.1f", summary.getTotalCarbs()),
+                String.format("%.1f", summary.getTotalFat()),
+            });
+        }
+        
+        nutritionTable.setModel(model);
+    }
+    
+    // Conects Nutrition History row selection tot he Meals tab
+    private void configureNutritionHistorySelection(){
+        nutritionTable.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        
+        nutritionTable.getSelectionModel().addListSelectionListener(event -> {
+            if(event.getValueIsAdjusting()){
+                return;
+            }
+            
+            int selectedRow = nutritionTable.getSelectedRow();
+            
+            if(selectedRow == -1){
+                return;
+            }
+            
+            int modelRow = nutritionTable.convertRowIndexToModel(selectedRow);
+            
+            //use the same date ordering as the nutritionHistory table
+            
+            java.util.ArrayList<NutritionSummary> summaries = diaryManager.getDailyNutritionSummaries();
+            
+            if(modelRow >= 0 && modelRow < summaries.size()){
+                LocalDate selectedDate = summaries.get(modelRow).getDate();
+                
+                refreshMealsTable(selectedDate);
+            }
+        });
+        
+        //return to Nutrition clear the filter so another date can be selected
+        mealsTabPn.addChangeListener(event -> {
+            if(mealsTabPn.getSelectedComponent() == nutritionTabPnl){
+                nutritionTable.clearSelection();
+                
+                //restore the complete diary when returning to Nutrition
+                refreshMealsTable(null);
+            }
+        });
+        
+        nutritionDescriptionLbl.setText(
+                "Select a date, then open Meals to view that day's entries."
+        );
+    }
+    
+    //loads saved goals and updates the Goals tab
+    private void loadNutritionGoals(){
+        try{
+            nutritionGoals.loadFromFile();
+        } catch(IOException ex){
+            JOptionPane.showMessageDialog(this, 
+                    "Could not load nutrition goals. Using defaults: " 
+                    + ex.getMessage()
+            );
+        }
+        
+        //always update the UI
+        refreshGoalDisplays();
+    }
+    
+    //updates the four goals card and input fields
+    private void refreshGoalDisplays(){
+        caloriesGoalTxt.setText(String.valueOf(nutritionGoals.getCalories()));
+        proteinGoalTxt.setText(String.valueOf(nutritionGoals.getProtein()));
+        carbsGoalTxt.setText(String.valueOf(nutritionGoals.getCarbs()));
+        fatGoalTxt.setText(String.valueOf(nutritionGoals.getFat()));
+        
+        caloriesValueLbl3.setText(String.format("%.0f kcal", nutritionGoals.getCalories()));
+        caloriesValueLbl5.setText(String.format("%.0f g", nutritionGoals.getProtein()));
+        carbValueLbl.setText(String.format("%.0f g", nutritionGoals.getCarbs()));
+        fatGoalValueLbl.setText(String.format("%.0f g", nutritionGoals.getFat()));
+    }
+    
+    //validates and saves the user's nutrition targets
+    private void saveNutritionGoals(){
+        try{
+            double calories = Double.parseDouble(caloriesGoalTxt.getText().trim());
+            double protein = Double.parseDouble(proteinGoalTxt.getText().trim());
+            double carbs = Double.parseDouble(carbsGoalTxt.getText().trim());
+            double fat = Double.parseDouble(fatGoalTxt.getText().trim());
+            
+            //validate and save using a temporary objct -- existing goals remain unchaded if fails
+            NutritionGoals updatedGoals = new NutritionGoals();
+            
+            updatedGoals.setGoals(calories, protein, carbs, fat);
+            
+            updatedGoals.saveToFile();
+            
+            //applu the new goals after saving succeeds
+            nutritionGoals.setGoals(calories, protein, carbs, fat);
+            
+            refreshGoalDisplays();
+            updateNutritionProgress(selectedDateFilter);
+            
+            JOptionPane.showMessageDialog(this, "Nutrition goals saved successfully.");
+            
+        } catch(NumberFormatException ex){
+            JOptionPane.showMessageDialog(this, "Please enter valid number for all nutrition goals.");
+            
+        } catch(IllegalArgumentException ex){
+            JOptionPane.showMessageDialog(this, ex.getMessage());
+            
+        } catch(IOException ex){
+            JOptionPane.showMessageDialog(this, "Could not save nutrition goals: " + ex.getMessage());
+        }
+    }
+        
+    private void updateNutritionProgress(LocalDate selectedDate) {
         double totalCalories =0;
         double totalProtein =0;
         double totalCarbs =0;
         double totalFat =0;
         
         //calculate totals from all food entries
-        
         for(FoodEntry entry :  diaryManager.getEntries()){
+            if(selectedDate != null && !entry.getEntryDate().equals(selectedDate)){
+                continue;
+                }
+            
             totalCalories += entry.getCalories();
             totalProtein += entry.getProtein();
             totalCarbs += entry.getCarbs();
             totalFat += entry.getFat();
-        }
+            }
         
-        // update nutrition labels
+        //update nutrition labels
         caloriesValueLbl.setText(
                 String.format("%.0f / %.0f kcal",
-                        totalCalories, CALORIE_GOAL)
+                        totalCalories, nutritionGoals.getCalories())
         );
         
         proteinValueLbl.setText(
                 String.format("%.1f / %.0f g",
-                        totalProtein, PROTEIN_GOAL)
+                        totalProtein, nutritionGoals.getProtein())
         );
         
         carbsValueLbl.setText(
                 String.format("%.1f / %.0f g",
-                        totalCarbs, CARBS_GOAL)
+                        totalCarbs, nutritionGoals.getCarbs())
         );
         
         fatValueLbl.setText(
-                String.format("%.1f / %.0f kcal",
-                        totalFat, FAT_GOAL)
+                String.format("%.1f / %.0f g",
+                        totalFat, nutritionGoals.getFat())
         );
         
         // update progress bars
+        caloriesProgressBar.setValue(
+                calculatePercentage(totalCalories, nutritionGoals.getCalories())
+        );
+        
         proteinProgressBar.setValue(
-                calculatePercentage(totalProtein, PROTEIN_GOAL)
+                calculatePercentage(totalProtein, nutritionGoals.getProtein())
         );
 
         carbsProgressBar.setValue(
-                calculatePercentage(totalCarbs, CARBS_GOAL)
+                calculatePercentage(totalCarbs, nutritionGoals.getCarbs())
         );
 
         fatProgressBar.setValue(
-                calculatePercentage(totalFat, FAT_GOAL)
+                calculatePercentage(totalFat, nutritionGoals.getFat())
         );
     }
    
@@ -962,15 +1463,15 @@ public class DailyDiaryGUI extends javax.swing.JPanel {
                 this::refreshMealsTable
         );
         addMealWindow.setLocationRelativeTo(this);
-        addMealWindow.setVisible(true);        // TODO add your handling code here:
+        addMealWindow.setVisible(true);        
     }//GEN-LAST:event_addMealBtnActionPerformed
 
     private void caloriesGoalTxtActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_caloriesGoalTxtActionPerformed
-        // TODO add your handling code here:
+        proteinGoalTxt.requestFocusInWindow();
     }//GEN-LAST:event_caloriesGoalTxtActionPerformed
 
     private void carbsGoalTxtActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_carbsGoalTxtActionPerformed
-        // TODO add your handling code here:
+        fatGoalTxt.requestFocusInWindow();
     }//GEN-LAST:event_carbsGoalTxtActionPerformed
 
 

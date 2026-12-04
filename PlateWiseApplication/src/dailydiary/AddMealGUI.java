@@ -3,6 +3,12 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package dailydiary;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import pantry.Pantry;
+import pantry.PantryFileIO;
+import pantry.PantryItem;
 
 /**
  *
@@ -29,6 +35,74 @@ public class AddMealGUI extends javax.swing.JFrame {
         proteinTxt.setText("");
         carbsTxt.setText("");
         fatTxt.setText("");
+    }
+    
+    //select igredients from the existing Pantry inventory
+    private String selectIngredientsFromPantry() {
+        
+        //load the pantry using the shared PantruyFileIO implementation
+        PantryFileIO pantryFileIO = new PantryFileIO();
+        pantryFileIO.loadFromFile();
+
+        Pantry pantry = pantryFileIO.getPantry();
+        ArrayList<PantryItem> items = pantry.getItems();
+
+
+
+        //allow manual entry when the pantry is empty
+        if (items.isEmpty()) {
+            return javax.swing.JOptionPane.showInputDialog(
+                this, "Pantry is empty. Please enter ingredient details manually:"
+            );
+        }
+
+        //prepare the choices shown to the user
+        String[] options = new String[items.size()];
+        for (int i = 0; i < items.size(); i++) {
+
+            PantryItem item = items.get(i);
+
+            options[i] = items.get(i).getFoodName()
+            + " (" + item.getQuantity() + " " + item.getUnit() + " available)";
+        }
+
+        //allow multiple ingredients to be selected
+        javax.swing.JList<String> list = new javax.swing.JList<>(options);
+
+        list.setSelectionMode(javax.swing.ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
+        
+        javax.swing.JScrollPane scrollPane = new javax.swing.JScrollPane(list);
+
+        scrollPane.setPreferredSize(new java.awt.Dimension(350, 180));
+
+        int choice = javax.swing.JOptionPane.showConfirmDialog(
+            this, scrollPane, "Select Ingredients from Pantry", 
+            javax.swing.JOptionPane.OK_CANCEL_OPTION,
+            javax.swing.JOptionPane.QUESTION_MESSAGE
+        );
+
+        if(choice != javax.swing.JOptionPane.OK_OPTION){
+            return null;
+        }
+
+        int[] selectedIndexes = list.getSelectedIndices();
+
+        if(selectedIndexes.length == 0){
+            return javax.swing.JOptionPane.showInputDialog(
+                this, "No ingredients selected. Please enter ingredient details manually:"
+            );
+        }
+
+        //store the select food names in the xisting String attribute 
+        StringBuilder ingredients = new StringBuilder();
+
+        for(int index : selectedIndexes){
+            if(ingredients.length() > 0){
+                ingredients.append(", ");
+            }
+            ingredients.append(items.get(index).getFoodName());
+        }
+        return ingredients.toString();
     }
 
     /**
@@ -214,11 +288,11 @@ public class AddMealGUI extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void foodNameTxtActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_foodNameTxtActionPerformed
-        // TODO add your handling code here:
+        mealTypeCombo.requestFocusInWindow();
     }//GEN-LAST:event_foodNameTxtActionPerformed
 
     private void mealTypeComboActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mealTypeComboActionPerformed
-        // TODO add your handling code here:
+        // The selected meal type is read when Save meal is clicked
     }//GEN-LAST:event_mealTypeComboActionPerformed
 
     private void saveMealBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_saveMealBtnActionPerformed
@@ -231,6 +305,19 @@ public class AddMealGUI extends javax.swing.JFrame {
             double protein = Double.parseDouble(proteinTxt.getText().trim());
             double carbs = Double.parseDouble(carbsTxt.getText().trim());
             double fat = Double.parseDouble(fatTxt.getText().trim());
+            
+            // ask the user which date this meals belongs to
+            String dateInput = javax.swing.JOptionPane.showInputDialog(
+                    this,
+                    "Enter meal date (yyyy-MM-dd):",
+                    LocalDate.now().toString()
+            );
+            
+            if(dateInput == null){
+                return;
+            }
+            
+            LocalDate entryDate = LocalDate.parse(dateInput.trim());
             
             // which type of food entry tpo create
             String[] types = {"Home-cooked", "Takeaway"};
@@ -253,15 +340,19 @@ public class AddMealGUI extends javax.swing.JFrame {
             FoodEntry entry;
             
             if(choice == 0){
-                String ingredients = javax.swing.JOptionPane.showInputDialog(
-                        this, "Enter the ingredients:"
-                );
+                String ingredients = selectIngredientsFromPantry();
                 
-                if(ingredients == null) return;
+                if(ingredients == null || ingredients.trim().isEmpty()){
+                    javax.swing.JOptionPane.showMessageDialog(
+                            this, "Please enter the ingredients."
+                    );
+                    return;
+                }
                 
                 entry = new HomeCookedEntry(
                         foodName, mealType, quantity,
-                        calories, protein, carbs, fat, ingredients
+                        calories, protein, carbs, fat, 
+                        ingredients, entryDate
                 );
             } else {
                 String restaurant = javax.swing.JOptionPane.showInputDialog(
@@ -272,14 +363,15 @@ public class AddMealGUI extends javax.swing.JFrame {
                 
                 entry = new TakeawayEntry(
                       foodName, mealType, quantity,
-                        calories, protein, carbs, fat, restaurant  
+                        calories, protein, carbs, fat, 
+                        restaurant, entryDate
                 );
             }
             
             diaryManager.addEntry(entry);
             
             try{
-                diaryManager.saveToFile("daily_diary.txt");
+                diaryManager.saveToFile("data/daily_diary.dat");
                 
             } catch (java.io.IOException ex){
                 
@@ -299,6 +391,11 @@ public class AddMealGUI extends javax.swing.JFrame {
                     this, "Please enter valid numbers for nutrition values."
             );
             
+        } catch(DateTimeParseException ex){
+            javax.swing.JOptionPane.showMessageDialog(
+                    this, "Please enter a valid date in yyyy-MM-dd format."
+            );
+            
         } catch(IllegalArgumentException ex) {
             javax.swing.JOptionPane.showMessageDialog(
                     this, ex.getMessage()
@@ -311,23 +408,23 @@ public class AddMealGUI extends javax.swing.JFrame {
     }//GEN-LAST:event_cancelBtnActionPerformed
 
     private void caloriesTxtActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_caloriesTxtActionPerformed
-        // TODO add your handling code here:
+        proteinTxt.requestFocusInWindow();
     }//GEN-LAST:event_caloriesTxtActionPerformed
 
     private void proteinTxtActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_proteinTxtActionPerformed
-        // TODO add your handling code here:
+        carbsTxt.requestFocusInWindow();
     }//GEN-LAST:event_proteinTxtActionPerformed
 
     private void carbsTxtActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_carbsTxtActionPerformed
-        // TODO add your handling code here:
+        fatTxt.requestFocusInWindow();
     }//GEN-LAST:event_carbsTxtActionPerformed
 
     private void fatTxtActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_fatTxtActionPerformed
-        // TODO add your handling code here:
+        saveMealBtn.doClick();
     }//GEN-LAST:event_fatTxtActionPerformed
 
     private void quantityTxtActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_quantityTxtActionPerformed
-        // TODO add your handling code here:
+        caloriesTxt.requestFocusInWindow();
     }//GEN-LAST:event_quantityTxtActionPerformed
 
     /**

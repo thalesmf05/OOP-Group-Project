@@ -1,2 +1,4 @@
-HOME|Chicken and rice|Lunch|1 portion|450.0|35.0|50.0|12.0|Chicken, rice, broccoli
-TAKEAWAY|Burger and chips|Dinner|1 meal|680.0|30.0|60.0|25.0|Five Guys
+HOME|2026-12-01|Chicken and rice|Lunch|1 portion|450.0|35.0|50.0|12.0|Chicken, rice, broccoli
+TAKEAWAY|2026-12-01|Burger and chips|Dinner|1 meal|680.0|30.0|60.0|25.0|Five Guys
+HOME|2026-12-01|Tuna and sweetcorn wrap|Lunch|1 wrap|430.0|30.0|48.0|12.0|Tuna, sweetcorn, wholemeal tortilla, lettuce, light mayonnaise
+HOME|2026-12-03|Oats and banana|Breakfast|1 bowl|350.0|15.0|150.0|55.0|Oats, banana, milk

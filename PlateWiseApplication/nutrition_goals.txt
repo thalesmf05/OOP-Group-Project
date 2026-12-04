@@ -1,0 +1,6 @@
+#PlateWise Nutrition Goals
+#Thu Dec 03 14:53:24 GMT 2026
+calories=2200.0
+carbs=250.0
+fat=50.0
+protein=200.0

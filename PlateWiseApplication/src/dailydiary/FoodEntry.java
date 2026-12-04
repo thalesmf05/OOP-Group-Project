@@ -3,6 +3,8 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package dailydiary;
+import java.time.LocalDate;
+import java.io.Serializable;
 
 /**
  * Abstract superclass representing a 
@@ -10,7 +12,9 @@ package dailydiary;
  * 
  * @author matheusreis
  */
-public abstract class FoodEntry {
+public abstract class FoodEntry implements Serializable {
+    private static final long serialVersionUID = 1L;
+    
     //data members
      private String foodName;
      private String mealType;
@@ -19,10 +23,20 @@ public abstract class FoodEntry {
      private double protein;
      private double carbs;
      private double fat;
+     private LocalDate entryDate;
+     
+    //consructor date-aware
+     public  FoodEntry(String foodName, String mealType, String quantity, 
+                    double calories, double protein, double carbs, double fat) {
+         
+                    this(foodName, mealType, quantity, calories, protein, carbs, fat, LocalDate.now());
+     }
+        
      
     //constructor
     public FoodEntry(String foodName, String mealType, String quantity, 
-                    double calories, double protein, double carbs, double fat) {
+                    double calories, double protein, double carbs, double fat, LocalDate entryDate
+        ) {
         
         //Validate inputs
         validateText(foodName,"Food Name");
@@ -34,6 +48,13 @@ public abstract class FoodEntry {
         validateNutritionValue(carbs,"Carbs");
         validateNutritionValue(fat,"Fat");
         
+        //Validate date
+        if(entryDate == null){
+            throw new IllegalArgumentException(
+                    "Entry date cannot be null."
+            );
+        }
+        
         //Initialise attributes
         this.foodName = foodName.trim();
         this.mealType = mealType.trim();
@@ -42,6 +63,7 @@ public abstract class FoodEntry {
         this.protein = protein;
         this.carbs = carbs;
         this.fat = fat;
+        this.entryDate = entryDate;
     }
     
     //text validation
@@ -125,6 +147,10 @@ public abstract class FoodEntry {
 
     public double getFat() {
         return fat;
+    }
+    
+    public LocalDate getEntryDate() {
+        return entryDate;
     }
     
     // Abstract method
