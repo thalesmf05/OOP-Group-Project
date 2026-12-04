@@ -19,3 +19,6 @@
 
 # Local files
 /link.txt
+
+# Local serialized user data
+/PlateWiseApplication/data/*.dat

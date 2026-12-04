@@ -15,12 +15,21 @@ public class PantryGUI extends javax.swing.JPanel {
 
     // creates a Pantry object
     private Pantry pantryInventory;
+    // handles saving and loading pantry data
+    private PantryFileIO pantryFileIO;
 
     public PantryGUI() {
         initComponents();
 
-        // loads the pantry inventory from the file
-        pantryInventory = PantryFileIO.loadPantry("pantry.dat");
+        // creates a new PantryFileIO object
+        pantryFileIO = new PantryFileIO();
+
+        // loads the pantry items from data/pantry.dat
+        pantryFileIO.loadFromFile();
+
+        // gets the loaded Pantry object and assigns it to pantryInventory
+        pantryInventory = pantryFileIO.getPantry();
+
         //calls methods
         setupButtonListeners();
         updateExpiryDateField();
@@ -29,6 +38,7 @@ public class PantryGUI extends javax.swing.JPanel {
         refreshInventoryTable();
         updatePantryStatistics();
     }
+
     // sets up listeners for the buttons
     private void setupButtonListeners() {
         // creates a listener for text field changes
@@ -39,12 +49,14 @@ public class PantryGUI extends javax.swing.JPanel {
                 checkSearchField();
                 checkEditFields();
             }
+
             @Override
             public void removeUpdate(DocumentEvent e) {
                 checkRequiredFields();
                 checkSearchField();
                 checkEditFields();
             }
+
             @Override
             public void changedUpdate(DocumentEvent e) {
                 checkRequiredFields();
@@ -66,7 +78,7 @@ public class PantryGUI extends javax.swing.JPanel {
         expiryDateTf1.getDocument().addDocumentListener(listener);
         storageAdviceTf1.getDocument().addDocumentListener(listener);
         categoryTf1.getDocument().addDocumentListener(listener);
-        
+
         // add item dropdowns
         itemTypeCb.addActionListener(e -> {
             updateExpiryDateField();
@@ -1598,8 +1610,8 @@ public class PantryGUI extends javax.swing.JPanel {
 
         // adds the new pantry item to the inventory
         pantryInventory.addItem(newItem);
-        // saves the updated pantry inventory
-        PantryFileIO.savePantry(pantryInventory, "pantry.dat");
+        // saves the updated pantry inventory to data/pantry.dat
+        pantryFileIO.saveToFile();
         //updates edit section dropdown list
         loadEditItemDropdown();
 
@@ -1704,8 +1716,8 @@ public class PantryGUI extends javax.swing.JPanel {
         // replaces the existing item
         pantryInventory.getItems().set(selectedIndex, updatedItem);
 
-        // saves the updated pantry inventory
-        PantryFileIO.savePantry(pantryInventory, "pantry.dat");
+        // saves the updated pantry inventory to data/pantry.dat
+        pantryFileIO.saveToFile();
 
         // refreshes the inventory and edit dropdown
         refreshInventoryTable();
@@ -1753,8 +1765,8 @@ public class PantryGUI extends javax.swing.JPanel {
         // removes the selected item from the pantry
         pantryInventory.removeItem(selectedItem);
 
-        // saves the updated pantry inventory
-        PantryFileIO.savePantry(pantryInventory, "pantry.dat");
+        // saves the updated pantry inventory to data/pantry.dat
+        pantryFileIO.saveToFile();
 
         // refreshes the inventory and edit dropdown
         refreshInventoryTable();
