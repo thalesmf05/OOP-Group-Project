@@ -1,8 +1,7 @@
-package ShoppingList;
+package shoppingList;
 
 import pantry.PantryItem;
 import recipe.Ingredient;
-import recipe.Recipe;
 
 import java.util.ArrayList;
 

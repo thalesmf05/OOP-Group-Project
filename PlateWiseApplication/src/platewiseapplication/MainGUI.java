@@ -511,6 +511,8 @@ public class MainGUI extends javax.swing.JFrame {
 
         // Add the DShoppingList GUI to the centre of the panel
         mainContentPanel.add(
+            new shoppingList.ShoppingListGUI(),
+            java.awt.BorderLayout.CENTER
                 new ShoppingList.ShoppingListGUI(),
                 java.awt.BorderLayout.CENTER
         );

@@ -253,7 +253,6 @@ public class RecipeCard extends javax.swing.JPanel {
         AddAndEditRecipeDialog editDialog = new AddAndEditRecipeDialog(null, true, mealPlannerGUI, recipeManager, recipe);
         editDialog.setVisible(true);
 
-        //TODO: Refresh the recipe card after editing. This can be done by calling a method in MealPlannerGUI to refresh the displayed cards.
     }//GEN-LAST:event_editBtnActionPerformed
 
 
