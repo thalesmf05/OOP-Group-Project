@@ -33,7 +33,7 @@ public class DailyDiaryGUI extends javax.swing.JPanel {
         saveGoalsBtn.addActionListener(event -> saveNutritionGoals());
         
         try{
-            diaryManager.loadFromFile("daily_diary.txt");
+            diaryManager.loadFromFile("data/daily_diary.dat");
         } catch(IOException ex) {
             JOptionPane.showMessageDialog(
                     this, "Could not load diary: " + ex.getMessage()

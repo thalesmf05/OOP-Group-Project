@@ -4,12 +4,13 @@
  */
 package dailydiary;
 
-import java.io.BufferedWriter;
+import java.io.Serializable;
 import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
-import java.util.Properties;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 
 /**
  * Stores and manages the user's daily nutrition targets.
@@ -17,7 +18,7 @@ import java.util.Properties;
  * @author matheusreis
  */
 public class NutritionGoals {
-    private static final String GOALS_FILE = "nutrition_goals.txt";
+    private static final String GOALS_FILE = "data/nutrition_goals.dat";
     
     //default target used when no saved goals exist
     private double calories =2500;
@@ -43,50 +44,62 @@ public class NutritionGoals {
         this.fat = fat;
         }
     
-    //loads saved targets
+    //loads saved NutritionGoals object.
     public void loadFromFile() throws IOException{
         File file = new File(GOALS_FILE);
         
         if(!file.exists()){
             return;
         }
-        
-        Properties properties = new Properties();
-        
-        try(FileReader reader = new FileReader(file)){
-            properties.load(reader);
-        }
-        
-        try{
-            double loadedCalories = Double.parseDouble(properties.getProperty("calories","2500"));
-            double loadedProtein = Double.parseDouble(properties.getProperty("protein","150"));
-            double loadedCarbs = Double.parseDouble(properties.getProperty("carbs","300"));
-            double loadedFat = Double.parseDouble(properties.getProperty("fat","80"));
+                
+        try(ObjectInputStream input = 
+                new ObjectInputStream(
+                        new FileInputStream(file))){
+            Object savedObject = input. readObject();
             
-            //validate all values before changing the current
+            if(!(savedObject instanceof NutritionGoals)){
+                throw new IOException(
+                        "Invalid nutrition goals file format."
+                );
+            }
+            NutritionGoals savedGoals =
+                    (NutritionGoals) savedObject;
+            
+            //validate values before update
             setGoals(
-                    loadedCalories,
-                    loadedProtein,
-                    loadedCarbs,
-                    loadedFat
+                    savedGoals.getCalories(),
+                    savedGoals.getProtein(),
+                    savedGoals.getCarbs(),
+                    savedGoals.getFat()
             );
-            
-        }catch(IllegalArgumentException ex){
-            throw new IOException("The nutrition goals file contains invalid values.", ex);
+        } catch(ClassNotFoundException ex){
+            throw new IOException(
+                    "Could not identify saved nutrition goals.", ex
+            );
+        } catch(IllegalArgumentException ex){
+            throw new IOException(
+                    "The saved nutrition goals contain invalid values.", ex
+            );
         }
     }
     
-    //saves the current targets to a text file
+    //saves the comple NutritionGoals object
     public void saveToFile() throws IOException{
-        Properties properties = new Properties();
+        File file = new File(GOALS_FILE);
         
-        properties.setProperty("calories", String.valueOf(calories));
-        properties.setProperty("protein", String.valueOf(protein));
-        properties.setProperty("carbs", String.valueOf(carbs));
-        properties.setProperty("fat", String.valueOf(fat));
+        //create the date directory when necessary
+        File parent = file.getParentFile();
         
-        try(BufferedWriter writer = new BufferedWriter(new FileWriter(GOALS_FILE))){
-            properties.store(writer, "PlateWise Nutrition Goals");
+        if(parent != null && !parent.exists() && !parent.mkdirs()){
+            throw new IOException(
+                    "Could not create data directory."
+            );
+        }
+        
+        try(ObjectOutputStream output =
+                new ObjectOutputStream(
+                    new FileOutputStream(file))){
+            output.writeObject(this);
         }
     }
     

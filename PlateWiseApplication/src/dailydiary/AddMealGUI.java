@@ -296,7 +296,7 @@ public class AddMealGUI extends javax.swing.JFrame {
             diaryManager.addEntry(entry);
             
             try{
-                diaryManager.saveToFile("daily_diary.txt");
+                diaryManager.saveToFile("data/daily_diary.dat");
                 
             } catch (java.io.IOException ex){
                 
