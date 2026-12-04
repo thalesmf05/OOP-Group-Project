@@ -5,6 +5,10 @@
 package dailydiary;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import pantry.Pantry;
+import pantry.PantryFileIO;
+import pantry.PantryItem;
 
 /**
  *
@@ -31,6 +35,70 @@ public class AddMealGUI extends javax.swing.JFrame {
         proteinTxt.setText("");
         carbsTxt.setText("");
         fatTxt.setText("");
+    }
+    
+    //select igredients from the existing Pantry inventory
+    private String selectIngredientsFromPantry() {
+        
+        //load the pantry using the same file as the pantry module
+        Pantry pantry = PantryFileIO.loadPantry("pantry.dat");
+
+        ArrayList<PantryItem> items = pantry.getItems();
+
+        //allow manual entry when the pantry is empty
+        if (items.isEmpty()) {
+            return javax.swing.JOptionPane.showInputDialog(
+                this, "Pantry is empty. Please enter ingredient details manually:"
+            );
+        }
+
+        //prepare the choices shown to the user
+        String[] options = new String[items.size()];
+        for (int i = 0; i < items.size(); i++) {
+
+            PantryItem item = items.get(i);
+
+            options[i] = items.get(i).getFoodName()
+            + " (" + item.getQuantity() + " " + item.getUnit() + " available)";
+        }
+
+        //allow multiple ingredients to be selected
+        javax.swing.JList<String> list = new javax.swing.JList<>(options);
+
+        list.setSelectionMode(javax.swing.ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
+        
+        javax.swing.JScrollPane scrollPane = new javax.swing.JScrollPane(list);
+
+        scrollPane.setPreferredSize(new java.awt.Dimension(350, 180));
+
+        int choice = javax.swing.JOptionPane.showConfirmDialog(
+            this, scrollPane, "Select Ingredients from Pantry", 
+            javax.swing.JOptionPane.OK_CANCEL_OPTION,
+            javax.swing.JOptionPane.QUESTION_MESSAGE
+        );
+
+        if(choice != javax.swing.JOptionPane.OK_OPTION){
+            return null;
+        }
+
+        int[] selectedIndexes = list.getSelectedIndices();
+
+        if(selectedIndexes.length == 0){
+            return javax.swing.JOptionPane.showInputDialog(
+                this, "No ingredients selected. Please enter ingredient details manually:"
+            );
+        }
+
+        //store the select food names in the xisting String attribute 
+        StringBuilder ingredients = new StringBuilder();
+
+        for(int index : selectedIndexes){
+            if(ingredients.length() > 0){
+                ingredients.append(", ");
+            }
+            ingredients.append(items.get(index).getFoodName());
+        }
+        return ingredients.toString();
     }
 
     /**
@@ -268,11 +336,14 @@ public class AddMealGUI extends javax.swing.JFrame {
             FoodEntry entry;
             
             if(choice == 0){
-                String ingredients = javax.swing.JOptionPane.showInputDialog(
-                        this, "Enter the ingredients:"
-                );
+                String ingredients = selectIngredientsFromPantry();
                 
-                if(ingredients == null) return;
+                if(ingredients == null || ingredients.trim().isEmpty()){
+                    javax.swing.JOptionPane.showMessageDialog(
+                            this, "Please enter the ingredients."
+                    );
+                    return;
+                }
                 
                 entry = new HomeCookedEntry(
                         foodName, mealType, quantity,
