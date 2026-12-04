@@ -4,6 +4,7 @@
  */
 package dailydiary;
 import java.time.LocalDate;
+import java.io.Serializable;
 
 /**
  * Abstract superclass representing a 
@@ -11,7 +12,9 @@ import java.time.LocalDate;
  * 
  * @author matheusreis
  */
-public abstract class FoodEntry {
+public abstract class FoodEntry implements Serializable {
+    private static final long serialVersionUID = 1L;
+    
     //data members
      private String foodName;
      private String mealType;

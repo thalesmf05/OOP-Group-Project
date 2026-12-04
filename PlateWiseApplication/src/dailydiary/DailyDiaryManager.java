@@ -5,16 +5,15 @@
 package dailydiary;
 
 import java.util.ArrayList;
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
 import java.io.IOException;
+import java.io.FileOutputStream;
+import java.io.FileInputStream;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import Persistency.FileStorage;
 import java.io.UncheckedIOException;
 import java.time.LocalDate;
-import java.time.DateTimeException;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.Comparator;
@@ -28,7 +27,7 @@ public class DailyDiaryManager implements FileStorage{
     private ArrayList<FoodEntry> entries;
     
     // file to store diary data
-    private static final String DIARY_FILE = "daily_diary.txt";
+    private static final String DIARY_FILE = "data/daily_diary.dat";
     
     // constructor
     public DailyDiaryManager(){
@@ -47,6 +46,15 @@ public class DailyDiaryManager implements FileStorage{
     }
     
     public boolean removeEntry(FoodEntry entry){
+        return entries.remove(entry);
+    }
+    
+    //deletes the exact selected food entry
+    public boolean deleteEntry(FoodEntry entry){
+        if(entry == null){
+            return false;
+        }
+        
         return entries.remove(entry);
     }
     
@@ -111,52 +119,27 @@ public class DailyDiaryManager implements FileStorage{
         return new ArrayList<>(dailySummaries.values());
     }
     
+    // save the complete list of food entry objects
     public void saveToFile(String fileName) throws IOException{
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(fileName))){
-            for(FoodEntry entry : entries){
-                String line;
-                
-                if(entry instanceof HomeCookedEntry){
-                    HomeCookedEntry home = (HomeCookedEntry) entry;
-                    
-                    line = String.join("|",
-                            "HOME",
-                            entry.getEntryDate().toString(),
-                            entry.getFoodName(),
-                            entry.getMealType(),
-                            entry.getQuantity(),
-                            String.valueOf(entry.getCalories()),
-                            String.valueOf(entry.getProtein()),
-                            String.valueOf(entry.getCarbs()),
-                            String.valueOf(entry.getFat()),
-                            home.getIngredients()
-                    );
-                } else if(entry instanceof TakeawayEntry){
-                    TakeawayEntry takeaway = (TakeawayEntry) entry;
-                    
-                    line = String.join("|",
-                            "TAKEAWAY",
-                            entry.getEntryDate().toString(),
-                            entry.getFoodName(),
-                            entry.getMealType(),
-                            entry.getQuantity(),
-                            String.valueOf(entry.getCalories()),
-                            String.valueOf(entry.getProtein()),
-                            String.valueOf(entry.getCarbs()),
-                            String.valueOf(entry.getFat()),
-                            takeaway.getRestaurantName()
-                    );
-                } else{
-                    throw new IOException("Unknown food entry type.");
-                }
-                
-                writer.write(line);
-                writer.newLine();             
-            }
+        
+        File file = new File(fileName);
+        
+        //create the data directory
+        File parent = file.getParentFile();
+        
+        //when necessary
+        if(parent != null &&!parent.exists() && !parent.mkdirs()){
+            throw new IOException("Could not create data directory");
         }
-      
+        
+        try (ObjectOutputStream output = 
+                new ObjectOutputStream(
+                        new FileOutputStream(file))){
+            output.writeObject(entries);
+        }
     }
     
+    //loads the complete list of serialized food entries
     public void loadFromFile(String fileName) throws IOException{
         File file = new File(fileName);
         
@@ -166,82 +149,35 @@ public class DailyDiaryManager implements FileStorage{
         
         ArrayList<FoodEntry> loadedEntries = new ArrayList<>();
         
-        try(BufferedReader reader = new BufferedReader(new FileReader(file))){
+        
+        try (ObjectInputStream input = 
+                new ObjectInputStream(
+                        new FileInputStream(file))){
             
-            String line;
-            int lineNumber = 0;
+            Object savedObject = input.readObject();
             
-            while((line = reader.readLine()) != null){
-                lineNumber++;
-                
-                String[] data = line.split("\\|", - 1);
-                
-                LocalDate entryDate;
-                int offset;
-                
-                // detect which file formate we are reading
-                if(data.length == 9){
-                    entryDate = LocalDate.now();
-                    offset = 0;
-                    
-                } else if(data.length == 10){
-                                        
-                    try{
-                        entryDate = LocalDate.parse(data[1]);
-                    } catch(DateTimeException ex){
-                        throw new IOException(
-                            "Invalid data at line " + lineNumber, ex
-                        );
-                    }
-                    offset = 1;
-                    
-                } else {
-                    throw new IOException(
-                                "Unknown entry type at line " + lineNumber
-                        );
-                }
-              
-                try{
-                    FoodEntry entry;
-                    
-                    if(data[0].equals("HOME")) {
-                        entry = new HomeCookedEntry( 
-                                data[1 + offset],data[2 + offset], data[3 + offset],
-                                Double.parseDouble(data[4 + offset]),
-                                Double.parseDouble(data[5 + offset]),
-                                Double.parseDouble(data[6 + offset]),
-                                Double.parseDouble(data[7 + offset]),
-                                data[8 + offset],
-                                entryDate
-                        );
-                    } else if (data[0].equals("TAKEAWAY")){
-                        entry = new TakeawayEntry( 
-                                data[1 + offset],data[2 + offset], data[3 + offset],
-                                Double.parseDouble(data[4 + offset]),
-                                Double.parseDouble(data[5 + offset]),
-                                Double.parseDouble(data[6 + offset]),
-                                Double.parseDouble(data[7 + offset]),
-                                data[8 + offset],
-                                entryDate
-                        );
-                    } else {
-                         throw new IOException(
-                                "Unknown entry type at line " + lineNumber
-                        );
-                    }
-                    
-                    loadedEntries.add(entry);
-                    
-                } catch(IllegalArgumentException ex){
-                    throw new IOException(
-                            "Invalid data at line " + lineNumber, ex
-                    );
-                }
+            if(!(savedObject instanceof ArrayList<?>)){
+                throw new IOException("Invalid diary file format.");
             }
+        
+        
+        for(Object object : (ArrayList<?>) savedObject){
+            if(!(object instanceof FoodEntry)){
+                throw new IOException("Invalid food entry found.");
+            }
+            
+            loadedEntries.add((FoodEntry) object);
         }
-        entries.clear();
-        entries.addAll(loadedEntries);
+        
+    } catch (ClassNotFoundException ex){
+            throw new IOException(
+                "Could not identify saved food entries.", ex
+            );
     }
+        
+    entries.clear();
+    entries.addAll(loadedEntries);
+}
     
     @Override
     public void saveToFile() {
@@ -260,7 +196,7 @@ public class DailyDiaryManager implements FileStorage{
             loadFromFile(DIARY_FILE);
         } catch (IOException ex){
             throw new UncheckedIOException(
-                "Could not save diary.", ex
+                "Could not load diary.", ex
             );
         }
     }

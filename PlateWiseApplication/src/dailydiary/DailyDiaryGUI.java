@@ -56,7 +56,7 @@ public class DailyDiaryGUI extends javax.swing.JPanel {
         DefaultTableModel model = new DefaultTableModel(
                 new String[]{
                     "Meal Type", "Food Item", "Quantity",
-                    "Calories", "Macros", "Actions"
+                    "Calories", "Macros", "Type"
                 }, 0 
         ){
             @Override
@@ -94,7 +94,7 @@ public class DailyDiaryGUI extends javax.swing.JPanel {
        if(selectedDate == null){
            mealHeadingLbl.setText("Meals");
        } else{
-           String formattedDate = selectedDate.format(DateTimeFormatter.ofPattern("dd MM yyyy"));
+           String formattedDate = selectedDate.format(DateTimeFormatter.ofPattern("dd MMM yyyy"));
            
            mealHeadingLbl.setText("Meals - " + formattedDate);
        }
@@ -173,7 +173,7 @@ public class DailyDiaryGUI extends javax.swing.JPanel {
         });
         
         nutritionDescriptionLbl.setText(
-                "Select ad date, then open Meals to view that day's entries."
+                "Select a date, then open Meals to view that day's entries."
         );
     }
     
@@ -182,10 +182,14 @@ public class DailyDiaryGUI extends javax.swing.JPanel {
         try{
             nutritionGoals.loadFromFile();
         } catch(IOException ex){
-            JOptionPane.showMessageDialog(this, "Could not load nutrition goals. Using defaults: " + ex.getMessage());
-            
-            refreshGoalDisplays();
+            JOptionPane.showMessageDialog(this, 
+                    "Could not load nutrition goals. Using defaults: " 
+                    + ex.getMessage()
+            );
         }
+        
+        //always update the UI
+        refreshGoalDisplays();
     }
     
     //updates the four goals card and input fields

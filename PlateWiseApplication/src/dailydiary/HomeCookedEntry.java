@@ -11,6 +11,8 @@ import java.time.LocalDate;
  * @author matheusreis
  */
 public class HomeCookedEntry extends FoodEntry {
+    private static final long serialVersionUID = 1L;
+    
     //additional attribute
     private String ingredients;
     
