@@ -1,4 +1,4 @@
-package ShoppingList;
+package shoppingList;
 /**
  *
  * @author Thales Ferrari
@@ -30,7 +30,7 @@ public abstract class ShoppingListGenerator {
                     foundIngredient = true;
 
                     //check if quantity is less than required amount, if so add to list, if not there is no need to add it
-                    if(ingredient.getRequiredAmount() < item.getQuantity()) {
+                    if(ingredient.getRequiredAmount() > item.getQuantity()) {
                         missingAmount = ingredient.getRequiredAmount() - item.getQuantity(); //calculate the missing amount
 
                         //ADD TO LIST
@@ -42,6 +42,7 @@ public abstract class ShoppingListGenerator {
             if(!foundIngredient) {
                 ingredientToAddList.add(ingredient);
             }
+            foundIngredient = false; //reset the foundIngredient flag
         }
 
 
