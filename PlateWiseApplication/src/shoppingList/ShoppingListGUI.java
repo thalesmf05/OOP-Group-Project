@@ -2,7 +2,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
-package ShoppingList;
+package shoppingList;
 
 import javax.swing.*;
 
@@ -14,7 +14,7 @@ import java.io.PrintWriter;
 
 /**
  *
- * @author thale
+ * @author Thales Ferrari
  */
 public class ShoppingListGUI extends javax.swing.JPanel {
     private DefaultListModel<String> shoppingListModel = new DefaultListModel<>();
@@ -113,7 +113,7 @@ public class ShoppingListGUI extends javax.swing.JPanel {
 
         // Open file chooser
         JFileChooser fileChooser = new JFileChooser();
-        fileChooser.setSelectedFile(new File("ShoppingList.txt"));
+        fileChooser.setSelectedFile(new File("shoppingList.txt"));
 
         int choice = fileChooser.showSaveDialog(this);
 

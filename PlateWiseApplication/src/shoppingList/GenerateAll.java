@@ -1,4 +1,4 @@
-package ShoppingList;
+package shoppingList;
 
 import pantry.PantryItem;
 import recipe.Ingredient;

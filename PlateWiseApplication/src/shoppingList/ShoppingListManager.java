@@ -1,16 +1,15 @@
-package ShoppingList;
+package shoppingList;
 /**
  *
  * @author Thales Ferrari
  */
 import recipe.Ingredient;
-import recipe.Recipe;
 
 import javax.swing.*;
 import java.io.*;
 import java.util.ArrayList;
 
-public class ShoppingListManager implements Persistency.FileStorage {
+public class ShoppingListManager implements persistency.FileStorage {
 
     //VARIABLES
     private ArrayList<Ingredient> shoppingListItems = new ArrayList<>();

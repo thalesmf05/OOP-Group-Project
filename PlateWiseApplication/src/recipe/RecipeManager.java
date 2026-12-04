@@ -12,7 +12,7 @@ import javax.swing.JOptionPane;
  *
  * @author Thales Ferrari
  */
-public class RecipeManager implements Persistency.FileStorage {
+public class RecipeManager implements persistency.FileStorage {
     @Override
     public void saveToFile() {
         //save the recipes to a file
