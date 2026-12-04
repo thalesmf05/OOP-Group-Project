@@ -49,8 +49,14 @@ public class MainGUI extends javax.swing.JFrame {
                 String.valueOf(diaryManager.getEntryCount())
         );
 
-        // Load pantry items
-        Pantry pantry = PantryFileIO.loadPantry("pantry.dat");
+        // creates a new PantryFileIO object
+        PantryFileIO pantryFileIO = new PantryFileIO();
+
+        // loads the pantry items from data/pantry.dat
+        pantryFileIO.loadFromFile();
+
+        // gets the loaded pantry
+        Pantry pantry = pantryFileIO.getPantry();
 
         // Update pantry items count
         pantryCountLbl.setText(
@@ -505,8 +511,8 @@ public class MainGUI extends javax.swing.JFrame {
 
         // Add the DShoppingList GUI to the centre of the panel
         mainContentPanel.add(
-            new ShoppingList.ShoppingListGUI(),
-            java.awt.BorderLayout.CENTER
+                new ShoppingList.ShoppingListGUI(),
+                java.awt.BorderLayout.CENTER
         );
 
         // Refresh the panel layout
