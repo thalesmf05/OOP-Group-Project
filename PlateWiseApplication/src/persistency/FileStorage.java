@@ -1,4 +1,9 @@
-package Persistency;
+package persistency;
+
+/**
+ *
+ * @author Thales Ferrari
+ */
 
 public interface FileStorage {
     void saveToFile();

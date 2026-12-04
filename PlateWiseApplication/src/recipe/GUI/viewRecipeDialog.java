@@ -4,13 +4,13 @@
  */
 package recipe.GUI;
 
-import ShoppingList.GenerateAll;
-import ShoppingList.GenerateMissing;
-import ShoppingList.ShoppingListGUI;
+import shoppingList.GenerateAll;
+import shoppingList.GenerateMissing;
 import pantry.Pantry;
+import pantry.PantryFileIO;
 import recipe.Ingredient;
 import recipe.Recipe;
-import ShoppingList.ShoppingListGenerator;
+import shoppingList.ShoppingListGenerator;
 import javax.swing.*;
 import javax.swing.plaf.basic.BasicScrollBarUI;
 import java.awt.*;
@@ -28,8 +28,7 @@ public class viewRecipeDialog extends JDialog {
     
     private static final Logger logger = Logger.getLogger(viewRecipeDialog.class.getName());
     private final Recipe recipe;
-
-    Pantry pantry = new Pantry();
+    private final Pantry pantry;
 
     /**
      * Creates new form viewRecipeDialog
@@ -37,6 +36,7 @@ public class viewRecipeDialog extends JDialog {
     public viewRecipeDialog(Frame parent, boolean modal, Recipe recipe) {
         super(parent, modal);
         this.recipe = recipe;
+        this.pantry = PantryFileIO.loadPantry("pantry.dat");
 
         initComponents();
         ingredientsPnl.setLayout(new BoxLayout(ingredientsPnl, BoxLayout.Y_AXIS));
