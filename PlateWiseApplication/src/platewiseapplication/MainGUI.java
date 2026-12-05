@@ -513,8 +513,7 @@ public class MainGUI extends javax.swing.JFrame {
         mainContentPanel.add(
             new shoppingList.ShoppingListGUI(),
             java.awt.BorderLayout.CENTER
-                new ShoppingList.ShoppingListGUI(),
-                java.awt.BorderLayout.CENTER
+
         );
 
         // Refresh the panel layout

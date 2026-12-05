@@ -1,7 +1,7 @@
 
 package pantry;
 
-import Persistency.FileStorage;
+import persistency.FileStorage;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;

@@ -36,7 +36,11 @@ public class viewRecipeDialog extends JDialog {
     public viewRecipeDialog(Frame parent, boolean modal, Recipe recipe) {
         super(parent, modal);
         this.recipe = recipe;
-        this.pantry = PantryFileIO.loadPantry("pantry.dat");
+
+        // Load the pantry from the file
+        PantryFileIO pantryFileIO = new PantryFileIO();
+        pantryFileIO.loadFromFile();
+        this.pantry = pantryFileIO.getPantry();
 
         initComponents();
         ingredientsPnl.setLayout(new BoxLayout(ingredientsPnl, BoxLayout.Y_AXIS));
@@ -85,11 +89,13 @@ public class viewRecipeDialog extends JDialog {
         ingredientsPnl.removeAll(); // Clear the panel
         
         //loop through the ingredients and add them to the panel
-        for (Ingredient ingredient : recipe.getIngredients()) {
-            JLabel ingredientLabel = new JLabel(ingredient.getName() + " - " + ingredient.getRequiredAmount() + " " + ingredient.getUnit());
-            ingredientLabel.setFont(new Font("SansSerif", 0, 14)); //font size and style
-            ingredientLabel.setForeground(new Color(255, 255, 255)); //white color
-            ingredientsPnl.add(ingredientLabel);
+        if (recipe != null) {
+            for (Ingredient ingredient : recipe.getIngredients()) {
+                JLabel ingredientLabel = new JLabel(ingredient.getName() + " - " + ingredient.getRequiredAmount() + " " + ingredient.getUnit());
+                ingredientLabel.setFont(new Font("SansSerif", 0, 14)); //font size and style
+                ingredientLabel.setForeground(new Color(255, 255, 255)); //white color
+                ingredientsPnl.add(ingredientLabel);
+            }
         }
         //revalidate and repaint the panel to show the new ingredients
         ingredientsPnl.revalidate();

@@ -24,12 +24,16 @@ public class Pantry implements java.io.Serializable {
     
     // adds a pantry item to the inventory
     public void addItem(PantryItem item) {
-        items.add(item);
+        if (item != null) {
+            items.add(item);
+        }
     }
     
     // removes a pantry item from the inventory
     public void removeItem(PantryItem item) {
-        items.remove(item);
+        if (item != null) {
+            items.remove(item);
+        }
     }
 
     // updates the quantity of a pantry item using its index in the ArrayList
@@ -46,6 +50,9 @@ public class Pantry implements java.io.Serializable {
     public ArrayList<PantryItem> searchItem(String foodName) {
         // creates temp ArrayList that willl store the matching pantry items
         ArrayList<PantryItem> results = new ArrayList<>();
+        if (foodName == null) {
+            return results;
+        }
         // loops through every item currently stored in the pantry
         for (PantryItem item : items) {
             // checks if the items food name matches the search term, ignoring case

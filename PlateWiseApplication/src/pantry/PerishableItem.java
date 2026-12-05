@@ -8,6 +8,7 @@ package pantry;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 
 /**
  *
@@ -37,11 +38,13 @@ public class PerishableItem extends PantryItem { //extends allows inheriting fro
     public boolean isNearExpiry(int days) {
         //creates a new DTF object with the format dd-mm-yyyy
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-        
-        /*receives the expiry date from parent class(PantryItem), 
-        then parses it to convert the String to a proper java date,
-        then stores it in a localdate varable named expiry*/
-        LocalDate expiry = LocalDate.parse(getExpiryDate(), formatter);
+
+        LocalDate expiry;
+        try {
+            expiry = LocalDate.parse(getExpiryDate(), formatter);
+        } catch (DateTimeParseException | NullPointerException ex) {
+            return false;
+        }
         
         /*creates a local method variable "daysUntilExpiry" 
         then casts the value from long to int returned from ChronoUnit calculation,
